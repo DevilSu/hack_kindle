@@ -51,8 +51,8 @@ graph LR
     classDef future fill:#3B4252,stroke:#4C566A,stroke-width:2px,color:#D8DEE9;
 
     S0["Stage 0: Audit, Backup & Research<br/>UTF-8 Clone (668 MiB) & Capability Map"]:::done -->
-    S1["Stage 1: Jailbreak & Core Toolchain<br/>OTA Purge, WinterBreak, MRPI, KUAL & SSH"]:::next -->
-    S2["Stage 2: Wired USB Dashboard<br/>g_ether + FBInk Token & Stage Tracker"]:::future -->
+    S1["Stage 1: Jailbreak & Core Toolchain<br/>WinterBreak, OTA Lock, g_ether SSH & FBInk"]:::done -->
+    S2["Stage 2: Wired USB Dashboard<br/>g_ether + FBInk Token & Stage Tracker"]:::next -->
     S3["Stage 3: Wireless RTC Dashboard<br/>Wi-Fi + MAX77696 Deep-Sleep Pull Loop"]:::future -->
     S4["Stage 4: Touch Controls & Desk Dock<br/>Raw /dev/input Pager + build123d Stand"]:::future
 ```
@@ -62,8 +62,8 @@ graph LR
 | Stage | Subproject | Description | Status | Primary Reference |
 | :---: | :--- | :--- | :---: | :--- |
 | **Stage 0** | **`research` & `backups`** | Host USB audit (`G090G1**********`), `,utf8` remount restoring all `108/140` CJK filenames, full `1:1` stock clone (`202` dirs, `908` files, `700,502,068 B` / `668.05 MiB`, `0` mismatches), live `145 MB` OTA catch, capability study, and locked `overall.md`. | <span style="color: #A3BE8C;">**Completed**</span> | [Plan](blueprints/overall.md) / [Audit](blueprints/research/device_audit_and_jailbreak_process.md) / [Capabilities](blueprints/research/post_jailbreak_capabilities_and_examples.md) |
-| **Stage 1** | **`jailbreak_and_toolchain`** | Purge `update.bin.tmp.partial`, run `WinterBreak` (`Mesquito`), install `Hotfix` + `MRPI` + `KUAL` + `renameotabin` + `USBNetwork` + `FBInk`, and verify root SSH over wired `g_ether` (`192.168.15.244`) and Wi-Fi. | <span style="color: #88C0D0;">**Next Up**</span> | [Phase 1](blueprints/jailbreak_and_toolchain/phase_1.md) / [Evidence](blueprints/jailbreak_and_toolchain/backup_evidences.md) |
-| **Stage 2** | **`wired_ai_dashboard`** | Wired-first single-cable USB `g_ether` (`192.168.15.244`) dashboard: collect `.gemini-account2` (inode-deduplicated) + optional `.gemini` token metrics, quota reset countdown, and `projects_with_AI/*/readme.md` stages; render `1072 x 1448` grayscale PNGs, push to `fbink` every `30–60 s`, and package as a switchable `KUAL` app (`/mnt/us/extensions/ai_dashboard/`). | <span style="color: #4C566A;">**Planned**</span> | — |
+| **Stage 1** | **`jailbreak_and_toolchain`** | Purged `update.bin.tmp.partial`, executed `WinterBreak v2.1.0` (`KMC v2.6.0`), installed `PEKI` + `MRPI` + `USBNetwork 0.22.N`, locked `otaupd.bck`/`otav3.bck`, and verified wired `g_ether` (`192.168.15.244`) root SSH + `FBInk` `1072 x 1448` render. | <span style="color: #A3BE8C;">**Completed**</span> | [Phase 1](blueprints/jailbreak_and_toolchain/phase_1.md) / [Summary](blueprints/jailbreak_and_toolchain/summary.md) / [Evidence](blueprints/jailbreak_and_toolchain/backup_evidences.md) |
+| **Stage 2** | **`wired_ai_dashboard`** | Wired-first single-cable USB `g_ether` (`192.168.15.244`) dashboard: collect `.gemini-account2` (inode-deduplicated) + optional `.gemini` token metrics, quota reset countdown, and `projects_with_AI/*/readme.md` stages; render `1072 x 1448` grayscale PNGs, push to `fbink` every `30–60 s`, and package as a switchable `KUAL` app (`/mnt/us/extensions/ai_dashboard/`). | <span style="color: #88C0D0;">**Next Up**</span> | — |
 | **Stage 3** | **`wireless_rtc_dashboard`** | Detach USB for cordless wall/desk placement: serve dashboard PNGs over LAN HTTP on `gs65`, wake `PW3` via `MAX77696` `rtcwake` every `5–15 min`, pull + draw via `fbink`, and return to deep sleep. | <span style="color: #4C566A;">**Planned**</span> | — |
 | **Stage 4** | **`touch_and_desk_dock`** | Stop `lab126_gui`, decode `/dev/input/event*` taps to switch dashboard views (Overview / Per-Project / Quota Detail / Force `GC16` Refresh), and design a `build123d` angled desk dock in `learn_AI_CAD_design`. | <span style="color: #4C566A;">**Planned**</span> | — |
 

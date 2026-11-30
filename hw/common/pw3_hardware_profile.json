@@ -1,0 +1,53 @@
+{
+  "device": {
+    "name": "Kindle Paperwhite 3 (7th Gen, 2015)",
+    "short_model": "PW3",
+    "model_code": "DP75SDI",
+    "codename": "Musashi",
+    "serial_prefix": "G090G1",
+    "usb_vendor_id": "1949",
+    "usb_product_id": "0004",
+    "expected_firmware_prefix": "Kindle 5.13.7",
+    "abi": "armel",
+    "platform_family": "kindlepw2"
+  },
+  "soc_and_power": {
+    "soc": "NXP i.MX6 SoloLite (ARMv7 Cortex-A9 1 GHz + EPDC)",
+    "ram_mb": 512,
+    "pmic": "MAX77696",
+    "battery_mah_nominal": 1400,
+    "frontlight_leds": 4
+  },
+  "display": {
+    "panel_inches": 6.0,
+    "width_px": 1072,
+    "height_px": 1448,
+    "ppi": 300,
+    "grayscale_levels": 16,
+    "waveforms": {
+      "full_flash": "GC16",
+      "grayscale_update": "GL16",
+      "fast_monochrome": "DU",
+      "animation": "A2"
+    }
+  },
+  "usbnet": {
+    "kindle_ip": "192.168.15.244",
+    "host_ip": "192.168.15.201",
+    "subnet_prefix": 24,
+    "ssh_user": "root",
+    "ssh_port": 22
+  },
+  "kindle_paths": {
+    "userstore_mount": "/mnt/us",
+    "extensions_dir": "/mnt/us/extensions",
+    "mrpackages_dir": "/mnt/us/mrpackages",
+    "documents_dir": "/mnt/us/documents",
+    "fbink_candidates": [
+      "/mnt/us/usbnet/bin/fbink",
+      "/mnt/us/extensions/fbink/bin/fbink",
+      "/mnt/us/libkh/bin/fbink"
+    ],
+    "kual_dashboard_dir": "/mnt/us/extensions/ai_dashboard"
+  }
+}

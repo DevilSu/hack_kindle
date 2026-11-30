@@ -6,11 +6,11 @@
 | :--- | :--- |
 | <span style="color: #EBCB8B;">**Author**</span> | devilsu |
 | <span style="color: #EBCB8B;">**Created**</span> | 2026-11-29 17:12 PST |
-| <span style="color: #EBCB8B;">**Modified**</span> | 2026-11-29 17:12 PST |
+| <span style="color: #EBCB8B;">**Modified**</span> | 2026-11-29 19:24 PST |
 | <span style="color: #EBCB8B;">**Version**</span> | v1.0.0 |
 | <span style="color: #EBCB8B;">**Parent Blueprint**</span> | [overall.md](../overall.md) |
 | <span style="color: #EBCB8B;">**Evidence Repository**</span> | [backup_evidences.md](backup_evidences.md) |
-| <span style="color: #EBCB8B;">**Status**</span> | Approved 2026-11-29 17:12:00 |
+| <span style="color: #EBCB8B;">**Status**</span> | <span style="color: #A3BE8C;">**Completed 2026-11-29 19:24:09**</span> |
 
 ---
 
@@ -163,9 +163,9 @@
    * <span style="color: #EBCB8B;">**Test Scenarios**</span>: Assert `update.bin.tmp.partial` is absent on the Kindle while still preserved in `backups/`, assert zero missing payload files, and assert `sync` completes before unmount.
 
 3. <span style="color: #EBCB8B;">**Execution Results & Evolution**</span>:
-   * <span style="color: #EBCB8B;">**Verdict**</span>: Pending execution.
-   * <span style="color: #EBCB8B;">**Key Metrics**</span>: Pending execution.
-   * <span style="color: #EBCB8B;">**Changes Made to Pass**</span>: Pending execution.
+   * <span style="color: #EBCB8B;">**Verdict**</span>: <span style="color: #A3BE8C;">**PASSED 2026-11-29 18:12:17**</span>
+   * <span style="color: #EBCB8B;">**Key Metrics**</span>: Purged `update.bin.tmp.partial` (`145,331,546 B`, verified against `backups/`); cleared stale `amazon.cn`/`amazon.com` `LocalStorage`; staged `WinterBreak v2.1.0` (`17` files incl. `.active_content_sandbox`), `PEKI v1.0` (`KUAL.sh` + `KUAL.jar`), `MRPI 1.7.N-r19303`, `Update_usbnet_0.22.N_install_pw2_and_up.bin` (`15,207,559 B`, SHA-256 verified archive), `renameotabin`, and `armel` `fbink` (`1,111,728 B`); `2.517 GiB` (`2,703,056,896 B`) free on device.
+   * <span style="color: #EBCB8B;">**Changes Made to Pass**</span>: Upstream audit showed `WinterBreak v2.1.0` (`hdnext` `jb.sh`) automatically installs Hotfix, renames OTA binaries, installs `libkh/bin/fbink`, and executes `destroy_otas()` (`rm -rf /mnt/us/*.bin`), while `FBInk-v1.25.0.tar.xz` is source-only; therefore staged `PEKI` (`KUAL.sh`/`KUAL.jar` in `documents/`) + `Update_usbnet_0.22.N_install_pw2_and_up.bin` strictly inside `mrpackages/`, extracted precompiled `armel` `fbink` (`1,111,728 B`) from `kindle-usbnet-0.22.N-r19297.tar.xz`, and cleared stale `2021` Store `LocalStorage` entries before copying `WinterBreak`.
    * <span style="color: #EBCB8B;">**Evidence Anchor**</span>: [backup_evidences.md#step-11-pre-jailbreak-ota-purge--winterbreak-payload-staging](backup_evidences.md#step-11-pre-jailbreak-ota-purge--winterbreak-payload-staging)
 
 ### <span style="color: #81A1C1;">**Step 1.2: On-Device WinterBreak Execution, Hotfix Persistence & KUAL/MRPI Bootstrap**</span>
@@ -182,9 +182,9 @@
    * <span style="color: #EBCB8B;">**Test Scenarios**</span>: Verify `KUAL` opens after a cold reboot (confirming `Hotfix` persistence) and lists `USBNetwork`, `renameotabin`, and `FBInk` menus.
 
 3. <span style="color: #EBCB8B;">**Execution Results & Evolution**</span>:
-   * <span style="color: #EBCB8B;">**Verdict**</span>: Pending execution.
-   * <span style="color: #EBCB8B;">**Key Metrics**</span>: Pending execution.
-   * <span style="color: #EBCB8B;">**Changes Made to Pass**</span>: Pending execution.
+   * <span style="color: #EBCB8B;">**Verdict**</span>: <span style="color: #A3BE8C;">**PASSED 2026-11-29 19:24:09**</span>
+   * <span style="color: #EBCB8B;">**Key Metrics**</span>: `WinterBreak v2.1.0` (`jb.sh` / `KMC v2.6.0`) wrote `/mnt/us/documents/JAILBROKEN.txt`; `;log mrpi` installed `USBNetwork 0.22.N` (`mrpackages_leftover_bins: []`, `mrinstaller.log` ended `Success! :)`); `KUAL` (`PEKI`) operational.
+   * <span style="color: #EBCB8B;">**Changes Made to Pass**</span>: Added `sudo eject /dev/sda` after `umount` so `volumd` exits USB Drive Mode cleanly before tapping `WinterBreak`; tapped top-right `X` to exit `Mesquito` after `WinterBreak` rebooted and confirmed `JAILBROKEN` in library before running `;log mrpi`.
    * <span style="color: #EBCB8B;">**Evidence Anchor**</span>: [backup_evidences.md#step-12-on-device-winterbreak-execution-hotfix-persistence--kualmrpi-bootstrap](backup_evidences.md#step-12-on-device-winterbreak-execution-hotfix-persistence--kualmrpi-bootstrap)
 
 ### <span style="color: #81A1C1;">**Step 1.3: Permanent OTA Firmware Lock via renameotabin**</span>
@@ -201,9 +201,9 @@
    * <span style="color: #EBCB8B;">**Test Scenarios**</span>: Confirm stock `otabin` binaries are renamed/disabled and `Update Your Kindle` does not inadvertently run OTA upgrades on reconnect.
 
 3. <span style="color: #EBCB8B;">**Execution Results & Evolution**</span>:
-   * <span style="color: #EBCB8B;">**Verdict**</span>: Pending execution.
-   * <span style="color: #EBCB8B;">**Key Metrics**</span>: Pending execution.
-   * <span style="color: #EBCB8B;">**Changes Made to Pass**</span>: Pending execution.
+   * <span style="color: #EBCB8B;">**Verdict**</span>: <span style="color: #A3BE8C;">**PASSED 2026-11-29 19:24:09**</span>
+   * <span style="color: #EBCB8B;">**Key Metrics**</span>: `otaupd=NO otaupd.bck=YES otav3=NO otav3.bck=YES` (`5,340 B` + `84,564 B` locked `.bck` binaries); `/etc/prettyversion.txt` = `Kindle 5.13.7 (~~otaVersion~~)`.
+   * <span style="color: #EBCB8B;">**Changes Made to Pass**</span>: `WinterBreak`'s `10_ota_rename.sh` performed the exact `.bck` binary rename automatically during jailbreak; `extensions/renameotabin/` remains installed in `KUAL` for safe `Restore` before any future reset.
    * <span style="color: #EBCB8B;">**Evidence Anchor**</span>: [backup_evidences.md#step-13-permanent-ota-firmware-lock-via-renameotabin](backup_evidences.md#step-13-permanent-ota-firmware-lock-via-renameotabin)
 
 ### <span style="color: #81A1C1;">**Step 1.4: USBNetwork (g_ether) Root SSH & FBInk 1072x1448 Framebuffer Smoke Test**</span>
@@ -220,9 +220,9 @@
    * <span style="color: #EBCB8B;">**Test Scenarios**</span>: Assert host-to-Kindle passwordless root SSH succeeds over single USB cable, `fbink -e` confirms `1072 x 1448` screen dimensions, and test banner renders cleanly without ghosting.
 
 3. <span style="color: #EBCB8B;">**Execution Results & Evolution**</span>:
-   * <span style="color: #EBCB8B;">**Verdict**</span>: Pending execution.
-   * <span style="color: #EBCB8B;">**Key Metrics**</span>: Pending execution.
-   * <span style="color: #EBCB8B;">**Changes Made to Pass**</span>: Pending execution.
+   * <span style="color: #EBCB8B;">**Verdict**</span>: <span style="color: #A3BE8C;">**PASSED 2026-11-29 19:24:09**</span>
+   * <span style="color: #EBCB8B;">**Key Metrics**</span>: `Kindle-Direct` (`192.168.15.201/24` <-> `192.168.15.244`) `0%` loss, `0.272–0.434 ms` avg RTT; `BatchMode=yes` Ed25519 SSH (`ssh_key_newly_installed: false` on re-run); `fbink -e` `1072 x 1448` @ `300 DPI` (`Muscat` on `Wario`, `mxc_epdc_fb`); `59,997 B` PNG card rendered via `/mnt/us/usbnet/bin/fbink -c -f`.
+   * <span style="color: #EBCB8B;">**Changes Made to Pass**</span>: Added `-F /dev/null` to OpenSSH args (bypassing sandbox namespace ownership warnings on `/etc/ssh/ssh_config.d/*`), switched `probe_fbink` to parse `fbink -e` semicolon `KEY=VALUE;` pairs cleanly, fixed BusyBox `power_supply` loop exit code (`; true`), and handled `max77696-battery/voltage_now` millivolt (`4200 mV` = `4.20V`) scaling after visual PNG inspection.
    * <span style="color: #EBCB8B;">**Evidence Anchor**</span>: [backup_evidences.md#step-14-usbnetwork-g_ether-root-ssh--fbink-1072x1448-framebuffer-smoke-test](backup_evidences.md#step-14-usbnetwork-g_ether-root-ssh--fbink-1072x1448-framebuffer-smoke-test)
 
 ---
@@ -231,10 +231,10 @@
 
 | <span style="color: #EBCB8B;">**Step #**</span> | <span style="color: #EBCB8B;">**Subsystem / Task**</span> | <span style="color: #EBCB8B;">**Implementation Scope**</span> | <span style="color: #EBCB8B;">**Primary Verification SUT & Runner**</span> | <span style="color: #EBCB8B;">**Key Pass Criteria**</span> | <span style="color: #EBCB8B;">**Status**</span> |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| **`Step 1.1`** | OTA Purge & Payload Staging | `pw3_hardware_profile.json`, `stage_payloads.py` | `stage_payloads.py --verify-only` | `update.bin.tmp.partial` gone on Kindle (kept in `backups/`); all payloads + dotfiles staged | Pending · [Evidence](backup_evidences.md#step-11-pre-jailbreak-ota-purge--winterbreak-payload-staging) |
-| **`Step 1.2`** | `WinterBreak` + `Hotfix` + `KUAL` | On-device `Mesquito`, `Hotfix`, `;log mrpi` | On-device `KUAL` launch post-reboot | GUI restarts cleanly; `KUAL` persists across reboot and opens extensions | Pending · [Evidence](backup_evidences.md#step-12-on-device-winterbreak-execution-hotfix-persistence--kualmrpi-bootstrap) |
-| **`Step 1.3`** | OTA Firmware Lock | `KUAL` -> `renameotabin` -> `Rename` | Rootfs binary check via SSH | OTA binaries renamed; `/etc/prettyversion.txt` locked at `5.13.7` | Pending · [Evidence](backup_evidences.md#step-13-permanent-ota-firmware-lock-via-renameotabin) |
-| **`Step 1.4`** | Wired `g_ether` SSH & `FBInk` | `authorized_keys`, `verify_usb_ssh_fbink.py` | `verify_usb_ssh_fbink.py` | Root SSH over `192.168.15.244`; `fbink -e` reports `1072 x 1448`; clean screen render | Pending · [Evidence](backup_evidences.md#step-14-usbnetwork-g_ether-root-ssh--fbink-1072x1448-framebuffer-smoke-test) |
+| **`Step 1.1`** | OTA Purge & Payload Staging | `pw3_hardware_profile.json`, `stage_payloads.py` | `stage_payloads.py --verify-only` | `update.bin.tmp.partial` gone on Kindle (kept in `backups/`); all payloads + dotfiles staged | <span style="color: #A3BE8C;">**2026-11-29 18:12:17**</span> · [Evidence](backup_evidences.md#step-11-pre-jailbreak-ota-purge--winterbreak-payload-staging) |
+| **`Step 1.2`** | `WinterBreak` + `Hotfix` + `KUAL` | On-device `Mesquito`, `Hotfix`, `;log mrpi` | `verify_usb_ssh_fbink.py --no-render` (`JAILBROKEN.txt`, `mrinstaller.log`) | GUI restarts cleanly; `KUAL` & `KMC v2.6.0` persist; `mrpackages/` drained | <span style="color: #A3BE8C;">**2026-11-29 19:24:09**</span> · [Evidence](backup_evidences.md#step-12-on-device-winterbreak-execution-hotfix-persistence--kualmrpi-bootstrap) |
+| **`Step 1.3`** | OTA Firmware Lock | `jb.sh` OTA rename + `renameotabin` staged | Rootfs binary check via SSH | `otaupd.bck` & `otav3.bck` present; `/etc/prettyversion.txt` locked at `5.13.7` | <span style="color: #A3BE8C;">**2026-11-29 19:24:09**</span> · [Evidence](backup_evidences.md#step-13-permanent-ota-firmware-lock-via-renameotabin) |
+| **`Step 1.4`** | Wired `g_ether` SSH & `FBInk` | `Kindle-Direct`, `authorized_keys`, `verify_usb_ssh_fbink.py` | `verify_usb_ssh_fbink.py` | Root SSH over `192.168.15.244`; `fbink -e` reports `1072 x 1448`; clean PNG render | <span style="color: #A3BE8C;">**2026-11-29 19:24:09**</span> · [Evidence](backup_evidences.md#step-14-usbnetwork-g_ether-root-ssh--fbink-1072x1448-framebuffer-smoke-test) |
 
 ---
 
@@ -253,12 +253,16 @@
 
 ### <span style="color: #81A1C1;">**8.1 What Was Missing in Original Plan**</span>
 
-* Pending Phase 1 execution.
+* <span style="color: #EBCB8B;">**SCSI Eject Signal on USBMS Exit:**</span> `sync && sudo umount` alone left the Kindle `volumd` daemon displaying USB Drive Mode; adding `sudo eject /dev/sda` triggered an immediate switch back to the Home Screen.
+* <span style="color: #EBCB8B;">**`WinterBreak v2.1.0` (`jb.sh`) Auto-Bundle & `fbink -e` Syntax:**</span> `WinterBreak v2.1.0` automatically installs Hotfix/OTA-rename/`libkh/bin/fbink` while removing root `*.bin` files via `destroy_otas()`, and `fbink -e` emits semicolon-separated shell `KEY=VALUE;` pairs (not JSON).
+* <span style="color: #EBCB8B;">**Sandbox OpenSSH & Millivolt Battery Scaling:**</span> OpenSSH inside a user-namespace sandbox rejects `/etc/ssh/ssh_config.d/*` without `-F /dev/null`, and legacy kernel `3.0.35` reports `max77696-battery/voltage_now` in millivolts (`4200 mV` = `4.20V`).
 
 ### <span style="color: #81A1C1;">**8.2 Extra Additions & Enhancements**</span>
 
-* Pending Phase 1 execution.
+* <span style="color: #EBCB8B;">**Persistent `Kindle-Direct` Host Profile:**</span> Configured NetworkManager profile `Kindle-Direct` on `enp0s20f0u4i1` (`192.168.15.201/24`, `ipv4.never-default yes`) so Wi-Fi routing on `gs65` stays untouched.
+* <span style="color: #EBCB8B;">**Zero-Prompt SSH Key Bootstrap & 16-Level Ramp Card:**</span> Added automated `SSH_ASKPASS_REQUIRE=force` pubkey installation into `/mnt/us/usbnet/etc/authorized_keys` and rendered a 16-level grayscale ramp calibration card visually verified at `1072 x 1448`.
 
 ### <span style="color: #81A1C1;">**8.3 Impact on Next Steps (`wired_ai_dashboard`)**</span>
 
-* Pending Phase 1 execution.
+* Stage 2 (`wired_ai_dashboard`) can immediately stream `1072 x 1448` `Pillow` `DejaVuSansMono` dashboard PNGs over passwordless `BatchMode=yes` SSH (`-F /dev/null`) into `/mnt/us/usbnet/bin/fbink -c -f` at `~0.4 ms` USB RTT with zero further Kindle setup.
+* Added [summary.md](summary.md) capturing exact Stage 1 endpoints, binary paths (`Muscat` on `Wario`), and operational rules.

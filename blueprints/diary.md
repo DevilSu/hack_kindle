@@ -41,3 +41,36 @@ Our initial working hypothesis was threefold:
   * **Firmware:** `Kindle 5.13.7 (376300 075)` (stock, no `mkk`/`KUAL`/`MRPI`/`extensions`).
   * **Active Risk Flag:** `update.bin.tmp.partial` (`145,331,546 B`, `Nov 29 15:53`) sitting at root of `/media/$USER/Kindle`.
 * **Next Step:** Run Stage 1 (`blueprints/jailbreak_and_toolchain/phase_1.md`: purge `update.bin.tmp.partial`, run `WinterBreak`, install `Hotfix`/`MRPI`/`KUAL`/`renameotabin`/`USBNetwork`/`FBInk`), then build Stage 2 (`wired_ai_dashboard`) followed by Stage 3 (`wireless_rtc_dashboard`).
+
+
+---
+
+## Day 1 (Part 2) — 2026-11-29 Evening: Stage 1 Victory — WinterBreak, Wired RNDIS SSH & First 1072x1448 E-Ink Render
+
+### 1. The Goal & Hypothesis
+With the `668.05 MiB` UTF-8 backup verified, the goal for the evening session was to execute **Stage 1 (`jailbreak_and_toolchain`)** end-to-end: purge the pending `145.3 MB` OTA partial update, stage `WinterBreak v2.1.0` + `PEKI` (`KUAL`) + `MRPI` + `USBNetwork 0.22.N`, lock firmware `5.13.7` against Amazon OTA updates, bring up single-cable USB Ethernet (`g_ether`), and display our first host-rendered `1072 x 1448` verification card via `FBInk`.
+
+Our working hypothesis was that `WinterBreak v2.1.0`'s modern `jb.sh` stack would establish persistent root + OTA locking cleanly if stale `amazon.cn`/`amazon.com` `LocalStorage` was cleared and `.bin` packages were isolated inside `mrpackages/` away from `destroy_otas()`, and that OpenSSH `BatchMode=yes` over wired RNDIS (`192.168.15.244`) would give us deterministic sub-millisecond framebuffer rendering.
+
+### 2. Actions & Technical Decisions
+* **Upstream Archive Verification & Staging (`stage_payloads.py`):** Verified `WinterBreak v2.1.0` (`288,883 B`), `PEKI v1.0` (`KUAL.sh` + `KUAL.jar`), `kual-mrinstaller-1.7.N-r19303.zip`, `kindle-usbnet-0.22.N-r19297.tar.xz` (`46,154,104 B`, SHA-256 `cf971557d42cc0a6d7699f1c743108c681fa41e3d67ee5802a91932d130d4032`, selecting `Update_usbnet_0.22.N_install_pw2_and_up.bin` after inspecting `build-updates.sh` for `-d paperwhite3`), `renameotabin.zip`, and precompiled `armel` `fbink` (`1,111,728 B`). Purged `update.bin.tmp.partial` and cleared stale `2021` Store `LocalStorage` entries before copying `WinterBreak` hidden directories.
+* **On-Device Jailbreak & USBNetwork Switch (`18:34–19:06 PST`):** Triggered `WinterBreak` inside `Mesquito`, verified `/mnt/us/documents/JAILBROKEN.txt` (`KMC v2.6.0`), ran `;log mrpi` to install `USBNetwork 0.22.N`, toggled `USBNetwork` ON in `KUAL`, and configured persistent NetworkManager profile `Kindle-Direct` on `enp0s20f0u4i1` (`192.168.15.201/24`, `ipv4.never-default yes`).
+* **Automated SSH Bootstrap, OTA Verification & `FBInk` Render (`verify_usb_ssh_fbink.py`):** Bootstrapped a gitignored Ed25519 keypair into `/mnt/us/usbnet/etc/authorized_keys`, verified `otaupd.bck` + `otav3.bck`, probed `/mnt/us/usbnet/bin/fbink` (`Muscat` on `Wario`, `1072 x 1448` @ `300 DPI`), and pushed `stage1_smoke_card.png` (`59,997 B`) via `fbink -c -f`.
+
+### 3. Failures, Anomalies & Rabbit Holes
+* **`umount` Left Kindle Stuck on USB Screen:** Simply running `sync && sudo umount` did not notify `volumd` to drop USB Mass Storage mode until we sent `sudo eject /dev/sda`.
+* **Sandbox OpenSSH Permission Refusal (`exit 255`):** Inside the agent's user-namespace sandbox, `/etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf` appears owned by `nobody:nogroup`, causing OpenSSH to abort before connecting.
+* **`fbink -e` Format & `BusyBox` Loop Exit:** Checking upstream `fbink.c` showed `fbink -e` prints semicolon-delimited `KEY=VALUE;` shell pairs rather than JSON, while `fbink -V 2>&1` emits `[FBInk] Detected...` before version strings. Additionally, BusyBox `sh` exited `1` when the last `power_supply` entry (`max77696-uic`) lacked `capacity`, and `max77696-battery/voltage_now` reported `4200` in **millivolts** rather than microvolts—producing `0.00V` on our very first PNG inspection.
+
+### 4. Root Causes & Breakthrough Moments
+* **`-F /dev/null` + `SSH_ASKPASS_REQUIRE=force`:** Bypassing host `/etc/ssh/ssh_config` with `-F /dev/null` and feeding an empty newline via `SSH_ASKPASS` against Dropbear `-n` installed our dedicated Ed25519 key in one pass, making subsequent `BatchMode=yes` connections instant (`0.27–0.43 ms` RTT).
+* **Visual Self-Inspection Caught Two Display Bugs Immediately:** Inspecting `stage1_smoke_card.png` caught both the `0.00V` mV/uV bug and right-edge `FBINK` string truncation before sign-off—confirming the value of keeping `read_file` PNG inspection in our loop for Stage 2.
+
+### 5. Daily Verdict & Key Metrics
+* **Status:** **Stage 1 (`jailbreak_and_toolchain`) COMPLETED & VERIFIED (`4/4` Steps PASSED at `19:24:09 PST`)**; `blueprints/overall.md` updated to `Stage 2 Next Up`, plus `summary.md` and `backup_evidences.md` archived.
+* **Key Live Hardware Metrics (`PW3` `Muscat` on `Wario`, `5.13.7`):**
+  * **USB RNDIS Link (`Kindle-Direct`):** `0%` packet loss, `0.202–0.434 ms` avg RTT, `BatchMode=yes` key-only root SSH.
+  * **Firmware & OTA Lock:** `Kindle 5.13.7 (~~otaVersion~~)`, `otaupd.bck` (`5,340 B`) + `otav3.bck` (`84,564 B`) active, `mrpackages/` empty.
+  * **Compute & Power:** `502 MB` RAM (`27 MB` free / `148 MB` cached), battery `98% | 4.20V | Full` (`25` cycles, `1408 mAh` full charge).
+  * **Display (`FBInk v1.25.0-179-gacf31a3`):** `1072 x 1448`, `lineLength=1088`, `8 BPP`, `300 DPI`, `59,997 B` PNG card rendered via `fbink -c -f`.
+* **Next Step:** Author Stage 2 (`wired_ai_dashboard`) plan for `.gemini-account2` token telemetry, quota reset countdown, and `projects_with_AI` workspace stage tracking over wired `g_ether` (`KUAL` `ai_dashboard` extension).
