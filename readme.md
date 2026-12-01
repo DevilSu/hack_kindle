@@ -1,6 +1,6 @@
 # hack_kindle
 
-Repurposing a 7th-generation **Amazon Kindle Paperwhite (`PW3` / `DP75SDI` / codename `Musashi`, 2015, serial `G090G1**********`)** paired with **`gs65`** (`Ubuntu 26.04 LTS`) into a dedicated **`projects_with_AI` e-ink workstation dashboard** — displaying live Antigravity token usage (`.gemini-account2` primary), quota reset countdown timers, and active project/stage progress across your workspace, rendered via `FBInk` on the `1072 x 1448` (`300 PPI`) Carta touchscreen. Built **wired-first over USB `g_ether`**, then expanded to **cordless Wi-Fi + `MAX77696` RTC deep sleep**.
+Repurposing a 7th-generation **Amazon Kindle Paperwhite (`PW3` / `DP75SDI` / codename `Musashi`, 2015, serial `G090G1**********`)** paired with **`gs65`** (`Ubuntu 26.04 LTS`) into an **adaptive `XL-1` (`1448 x 1072` `LAND-R`/`LAND-L` & `1072 x 1448` `PORTRAIT`, `24–78 px` @ `300 PPI`) `projects_with_AI` e-ink workstation dashboard** — displaying live Antigravity token usage (`.gemini-account2` primary), rolling `5 h` + `24 h` quota counters, paginated project stage tracking (`PG 1/4`), a tap-only `3`-card live carousel, and `/dev/input/event1` touchscreen controls rendered via `FBInk`. Built **wired-first over USB `g_ether`**, then expanded to **cordless Wi-Fi + `MAX77696` RTC deep sleep**.
 
 ---
 
@@ -18,26 +18,27 @@ hack_kindle/
 │       └── kindle_root/                                        # Exact 1:1 mirror of /media/$USER/Kindle (5.13.7)
 ├── blueprints/                                                 # Architectural blueprints, research & immutable diary
 │   ├── diary.md                                                # Append-only daily engineering journal (RULE-DIARY-001)
-│   ├── overall.md                                              # Locked v1.0.0 wired-first -> wireless-RTC plan
+│   ├── overall.md                                              # Locked v1.1.0 adaptive XL-1 wired-first plan
 │   ├── research/                                               # Stage 0 baseline audit & capability survey
 │   │   ├── device_audit_and_jailbreak_process.md
 │   │   └── post_jailbreak_capabilities_and_examples.md
-│   ├── jailbreak_and_toolchain/                                # Stage 1 (Next): phase_1.md + backup_evidences.md
-│   ├── wired_ai_dashboard/                                     # Stage 2 (Wired First): g_ether USB push + token/stage renderer
-│   ├── wireless_rtc_dashboard/                                 # Stage 3 (Wireless Next): Wi-Fi + MAX77696 rtcwake deep sleep
-│   └── touch_and_desk_dock/                                    # Stage 4 (Planned): Touch page/refresh controls + build123d dock
+│   ├── jailbreak_and_toolchain/                                # Stage 1 (Done): phase_1.md, summary.md & evidences
+│   ├── wired_ai_dashboard/                                     # Stage 2 (Done): phase_1.md, summary.md & evidences
+│   ├── wireless_rtc_dashboard/                                 # Stage 3 (Next): Wi-Fi + MAX77696 wakealarm specs
+│   └── touch_and_desk_dock/                                    # Stage 4 (Planned): Cordless local touch + build123d dock
 ├── hw/                                                         # Hardware specs, USB/power profiles & 3D-printed dock CAD
-│   ├── common/                                                 # Shared PW3 envelope & screen/bezel dimensions
+│   ├── common/                                                 # Shared PW3 envelope, cyttsp4_mt range & USB/PMIC profile
 │   └── subprojects/
-│       ├── jailbreak_and_toolchain/                            # Stage 1 hardware baseline directory
+│       ├── jailbreak_and_toolchain/                            # Stage 1 hardware baseline & 1072x1448 smoke card
+│       ├── wired_ai_dashboard/                                 # Stage 2 verified portrait/landscape e-ink captures
 │       └── touch_and_desk_dock/                                # Planned .step/.3mf angled desk dock for PW3
 └── sw/                                                         # Host Python dashboard engine & Kindle target scripts
-    ├── common/                                                 # Shared 1072x1448 Pillow layout kit & SSH/FBInk push helpers
+    ├── common/                                                 # Shared 300 PPI XL-1 Pillow kit & SSH/FBInk push helpers
     └── subprojects/
         ├── jailbreak_and_toolchain/                            # Staging & SSH/FBInk smoke-test verification scripts
-        ├── wired_ai_dashboard/                                 # Collectors (.gemini-account2, quota timer, repo stages) + USB push
+        ├── wired_ai_dashboard/                                 # Collectors, XL-1 renderer, KUAL app & evdev touch daemon
         ├── wireless_rtc_dashboard/                             # gs65 HTTP PNG endpoint + Kindle rtcwake Wi-Fi pull daemon
-        └── touch_and_desk_dock/                                # Kindle /dev/input touch daemon & page switcher
+        └── touch_and_desk_dock/                                # Untethered on-Kindle evdev daemon & dock helpers
 ```
 
 ---
@@ -52,9 +53,9 @@ graph LR
 
     S0["Stage 0: Audit, Backup & Research<br/>UTF-8 Clone (668 MiB) & Capability Map"]:::done -->
     S1["Stage 1: Jailbreak & Core Toolchain<br/>WinterBreak, OTA Lock, g_ether SSH & FBInk"]:::done -->
-    S2["Stage 2: Wired USB Dashboard<br/>g_ether + FBInk Token & Stage Tracker"]:::next -->
-    S3["Stage 3: Wireless RTC Dashboard<br/>Wi-Fi + MAX77696 Deep-Sleep Pull Loop"]:::future -->
-    S4["Stage 4: Touch Controls & Desk Dock<br/>Raw /dev/input Pager + build123d Stand"]:::future
+    S2["Stage 2: Wired USB Dashboard<br/>XL-1 Cockpit + evdev Touch Pager"]:::done -->
+    S3["Stage 3: Wireless RTC Dashboard<br/>Wi-Fi + MAX77696 Deep-Sleep Pull Loop"]:::next -->
+    S4["Stage 4: Cordless Touch & Desk Dock<br/>Local evdev Daemon + build123d Stand"]:::future
 ```
 
 ### Stage Breakdown & Status
@@ -63,9 +64,9 @@ graph LR
 | :---: | :--- | :--- | :---: | :--- |
 | **Stage 0** | **`research` & `backups`** | Host USB audit (`G090G1**********`), `,utf8` remount restoring all `108/140` CJK filenames, full `1:1` stock clone (`202` dirs, `908` files, `700,502,068 B` / `668.05 MiB`, `0` mismatches), live `145 MB` OTA catch, capability study, and locked `overall.md`. | <span style="color: #A3BE8C;">**Completed**</span> | [Plan](blueprints/overall.md) / [Audit](blueprints/research/device_audit_and_jailbreak_process.md) / [Capabilities](blueprints/research/post_jailbreak_capabilities_and_examples.md) |
 | **Stage 1** | **`jailbreak_and_toolchain`** | Purged `update.bin.tmp.partial`, executed `WinterBreak v2.1.0` (`KMC v2.6.0`), installed `PEKI` + `MRPI` + `USBNetwork 0.22.N`, locked `otaupd.bck`/`otav3.bck`, and verified wired `g_ether` (`192.168.15.244`) root SSH + `FBInk` `1072 x 1448` render. | <span style="color: #A3BE8C;">**Completed**</span> | [Phase 1](blueprints/jailbreak_and_toolchain/phase_1.md) / [Summary](blueprints/jailbreak_and_toolchain/summary.md) / [Evidence](blueprints/jailbreak_and_toolchain/backup_evidences.md) |
-| **Stage 2** | **`wired_ai_dashboard`** | Wired-first single-cable USB `g_ether` (`192.168.15.244`) dashboard: collect `.gemini-account2` (inode-deduplicated) + optional `.gemini` token metrics, quota reset countdown, and `projects_with_AI/*/readme.md` stages; render `1072 x 1448` grayscale PNGs, push to `fbink` every `30–60 s`, and package as a switchable `KUAL` app (`/mnt/us/extensions/ai_dashboard/`). | <span style="color: #88C0D0;">**Next Up**</span> | — |
-| **Stage 3** | **`wireless_rtc_dashboard`** | Detach USB for cordless wall/desk placement: serve dashboard PNGs over LAN HTTP on `gs65`, wake `PW3` via `MAX77696` `rtcwake` every `5–15 min`, pull + draw via `fbink`, and return to deep sleep. | <span style="color: #4C566A;">**Planned**</span> | — |
-| **Stage 4** | **`touch_and_desk_dock`** | Stop `lab126_gui`, decode `/dev/input/event*` taps to switch dashboard views (Overview / Per-Project / Quota Detail / Force `GC16` Refresh), and design a `build123d` angled desk dock in `learn_AI_CAD_design`. | <span style="color: #4C566A;">**Planned**</span> | — |
+| **Stage 2** | **`wired_ai_dashboard`** | Hardware-verified **`XL-1` `300 PPI` Swiss Cockpit** (`1448 x 1072` `LAND-R`/`LAND-L` & `1072 x 1448` `PORTRAIT`, `24–78 px` type, `bl_power=4` true-zero LED cut) over USB `g_ether`: `.gemini-account2` inode-dedup collectors, `45 s` live refresh, `2`-card/page `PG 1/4` tracker, tap-only `3`-card carousel, `0.17–0.23 s` `evtest --grab` touch controls, and crash-safe `KUAL` launcher. | <span style="color: #A3BE8C;">**Completed**</span> | [Phase 1](blueprints/wired_ai_dashboard/phase_1.md) / [Summary](blueprints/wired_ai_dashboard/summary.md) / [Evidence](blueprints/wired_ai_dashboard/backup_evidences.md) |
+| **Stage 3** | **`wireless_rtc_dashboard`** | Detach USB for cordless wall/desk placement: serve dashboard PNGs over LAN HTTP on `gs65`, wake `PW3` via `MAX77696` `wakealarm` / `powerd` every `5–15 min`, pull + draw via `fbink`, and return to deep sleep. | <span style="color: #88C0D0;">**Next Up**</span> | — |
+| **Stage 4** | **`touch_and_desk_dock`** | Untethered local on-Kindle `/dev/input/event1` (`cyttsp4_mt`) touch daemon for cordless Stage 3 mode (force `GC16` refresh, HTTP view switching), paired with a parametric `build123d` angled desk dock built via `learn_AI_CAD_design` with `LAND-R`/`LAND-L` USB relief. | <span style="color: #4C566A;">**Planned**</span> | — |
 
 ---
 

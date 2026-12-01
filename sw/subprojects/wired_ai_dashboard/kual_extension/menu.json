@@ -1,0 +1,38 @@
+{
+	"items": [
+		{
+			"name": "AI Workstation Dashboard",
+			"priority": 1,
+			"items": [
+				{
+					"name": "Start Wired [LAND-R: USB Right]",
+					"priority": 1,
+					"action": "bin/dashboard_ctl.sh",
+					"params": "start land_r",
+					"exitmenu": true
+				},
+				{
+					"name": "Start Wired [LAND-L: USB Left]",
+					"priority": 2,
+					"action": "bin/dashboard_ctl.sh",
+					"params": "start land_l",
+					"exitmenu": true
+				},
+				{
+					"name": "Start Wired [PORTRAIT]",
+					"priority": 3,
+					"action": "bin/dashboard_ctl.sh",
+					"params": "start portrait",
+					"exitmenu": true
+				},
+				{
+					"name": "Stop & Return to Reader",
+					"priority": 4,
+					"action": "bin/dashboard_ctl.sh",
+					"params": "stop",
+					"exitmenu": true
+				}
+			]
+		}
+	]
+}

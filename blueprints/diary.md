@@ -74,3 +74,49 @@ Our working hypothesis was that `WinterBreak v2.1.0`'s modern `jb.sh` stack woul
   * **Compute & Power:** `502 MB` RAM (`27 MB` free / `148 MB` cached), battery `98% | 4.20V | Full` (`25` cycles, `1408 mAh` full charge).
   * **Display (`FBInk v1.25.0-179-gacf31a3`):** `1072 x 1448`, `lineLength=1088`, `8 BPP`, `300 DPI`, `59,997 B` PNG card rendered via `fbink -c -f`.
 * **Next Step:** Author Stage 2 (`wired_ai_dashboard`) plan for `.gemini-account2` token telemetry, quota reset countdown, and `projects_with_AI` workspace stage tracking over wired `g_ether` (`KUAL` `ai_dashboard` extension).
+
+
+---
+
+## Day 1 (Part 3) — 2026-11-29 Late Evening: Physical 300 PPI Scale Calibration & Stage 2 Interactive Touch Cockpit
+
+### 1. The Goal & Hypothesis
+With Stage 1 pushed (`768961c`), our late-evening goal was to lock the Stage 2 (`wired_ai_dashboard`) visual layout on physical hardware and bring up interactive touchscreen controls (`< PREV`, `NEXT >`, `< 1/3 ●○○ >`, `<> SIDE`, and `RDR`) over wired USB `g_ether`.
+
+Initially we hypothesized that `13–25 px` typography across `4` project cards per page (`PG 1/2`) would look clean on the `1448 x 1072` widescreen layout, and that pausing `cvm` via `killall` would isolate touch input.
+
+### 2. Actions & Technical Decisions
+* **Live Hardware IMU Probe & Software Orientation Engine:** Probed `/proc/bus/input/devices` (`event0` `max77696-onkey`, `event1` `cyttsp4_mt` `0..1071` x `0..1447`), I2C buses, and `winmgr` (`accelerometer=U`), confirming `PW3` (`Muscat` on `Wario`) lacks a hardware accelerometer. Implemented host-side `ROTATE_270` (`LAND-R`), `ROTATE_90` (`LAND-L`), and `0°` (`PORTRAIT`) rendering with exact inverse touch coordinate mapping.
+* **`/grill-me` Walkthrough & `300 PPI` Physical Scale Calibration (`XL-1`):** Evaluated `4` distinct archetypes (`Swiss Cockpit`, `E-Paper Broadsheet`, `Hardware Lab HUD`, `Focus + Glance`), then recalibrated pixel sizing after live on-device review (`flIntensity=0`) into **`XL-1`**: strict `>= 24 px` (`5.8 pt`) font floor up to `78 px` hero countdown, `2` business-card-sized project tiles per page (`PG 1/4`), `8`-segment model gauges, and a tap-only `3`-card live carousel (`Threads` / `Daemons` / `Vitals`).
+* **End-to-End Stage 2 Build (`Steps 2.1–2.5`):** Built `sw/common/{kindle_ssh.py,eink_canvas.py}` and `sw/subprojects/wired_ai_dashboard/{collectors.py,render_dashboard.py,deploy_kual.py,push_daemon.py}`, deployed `/mnt/us/extensions/ai_dashboard/` (`KUAL` launcher + crash-safe `touch_stream.sh`), and started the live interactive session (`--refresh-sec 0 --orient land_r`).
+
+### 3. Failures, Anomalies & Rabbit Holes
+* **Desktop-Monitor Pixel Blindspot ("too small" on Physical `6.0"` Panel):** On a `96 PPI` laptop monitor, `14 px` text spans `3.7 mm` (`10.5 pt`), whereas on the `300 PPI` `6.0"` Carta panel (`122.6 mm x 90.8 mm`, `1 pt = 4.17 px`), `13–25 px` shrank `3.1x` down to `3.1–6.0 pt` fine print.
+* **`powerd` `screenSaver` Disables `cyttsp4_mt` & `Xorg` Buffers Un-Grabbed Clicks:** Idle timeout dropped `powerd` into `state=screenSaver` (disabling touch scanning while USB RNDIS SSH stayed alive), and `/proc/*/fd/*` inspection showed `Xorg` (`pid 2638`) holds `/dev/input/event1` open—meaning `SIGSTOP` alone without `EVIOCGRAB` would queue clicks in `Xorg`'s kernel client ring buffer.
+* **Mixed `README.md` Casing & `Stage` vs `Phase` Schemas:** Sibling workspace scan revealed `mic_arr_spatial` and `realtime_anc` use uppercase `README.md` and `Phase 1..3` tables while others use `readme.md` and `Stage 0..5` / `Stage 1..4`.
+
+### 4. Root Causes & Breakthrough Moments
+* **`/mnt/us/usbnet/bin/evtest --grab` over `ssh -tt` + `/proc/*/comm` `SIGSTOP` Trap:** Discovering modern `evtest --grab` inside `USBNetwork 0.22.N` gave us kernel-level `EVIOCGRAB` exclusive access over line-buffered `ssh -tt` (zero clicks reaching `Xorg`), paired with `/proc/[0-9]*/comm` `SIGSTOP`/`SIGCONT` on `cvm`, `awesome`, and `pillowd` plus an `EXIT HUP INT TERM` shell trap (`0.65 s` Reader recovery even on abrupt SSH kill).
+* **Linux MT Type-B Axis Persistence & `ControlMaster` `0.228 s` Blits:** Persisting `slot_x`/`slot_y` across taps inside `EvtestTapDecoder` handled kernel `input_mt` unchanged-coordinate suppression for repeated button taps, while OpenSSH `ControlMaster=auto` cut end-to-end `Pillow -> SSH -> FBInk` frame latency to `0.228–0.304 s`.
+
+### 5. Daily Verdict & Key Metrics
+* **Status:** **Stage 2 `Steps 2.1–2.4` VERIFIED PASS; `Step 2.5` interactive touch daemon LIVE on physical `PW3` (`task-755`)** awaiting user finger-tap sign-off.
+* **Key Live Metrics:** `0.228 s` multiplexed `GC16` draw (`0.288 s` `GL16`), `0.65 s` Reader UI `SIGCONT` resume, `63/63` hitbox coordinate round-trips across `LAND-R`/`LAND-L`/`PORTRAIT`, and `22.32M` tokens (`993` steps) + `7` workspace repos live-rendered at `>= 24 px`.
+
+* **Late-Evening Addendum (`22:16 PST`) — Killing Amazon `powerd`'s Residual `raw=1` Frontlight Floor:** Live inspection revealed that `lipc-set-prop com.lab126.powerd flIntensity 0` clamps `flRawIntensity=1` (`/sys/class/backlight/max77696-bl/brightness=1`, `bl_power=0`), leaving a dim night-glow on the `4` WLEDs. Writing `0` to `brightness` and `4` (`FB_BLANK_POWERDOWN`) to `bl_power` inside `kindle_ssh.py`, `dashboard_ctl.sh`, and `push_daemon.py` shut the `MAX77696` WLED boost converter completely off (`actual=0`, `bl_power=4`).
+
+
+---
+
+## Day 2 — 2026-11-30 Evening: Stage 2 Hardware Tap Sign-Off, Live 45s Auto-Refresh & Subproject Freeze
+
+### 1. The Goal & Hypothesis
+Review overnight hardware telemetry from the Stage 2 interactive session, verify live periodic `GL16` auto-refresh (`refresh_interval_sec: 45`), archive `summary.md` + `Step 2.5` sign-off evidences, and prepare the repository cleanly for Stage 2 commit confirmation prior to Stage 3 (`wireless_rtc_dashboard`).
+
+### 2. Actions & Technical Decisions
+* **Verified All `5` Physical Touchscreen Controls (`0.170–0.230 s`):** Inspected `task-807` logs capturing live finger taps cycling `land_l -> portrait -> land_r -> land_l` (`0.170–0.230 s` `GC16`), paging `repo_prev` (`4/4..1/4`, `0.199–0.223 s` `GL16`) and `repo_next` (`0.226 s`), advancing `carousel_next` (`1/3 -> 2/3 -> 3/3`, `0.219 s`), and tapping `RDR` (`reader_exit`) to resume Kindle Reader cleanly and watch `state.json`.
+* **Live Periodic Auto-Refresh Verification & Config Freeze:** Switched `dashboard_config.json` from `refresh_interval_sec: 0` to `45`, verified live `reason=periodic` `GL16` background redraw (`0.258 s`), refreshed `hw/subprojects/wired_ai_dashboard/` reference renders, and completed `phase_1.md`, `summary.md`, `backup_evidences.md`, `overall.md`, and `readme.md`.
+* **Stage 3 Hardware Readiness Probe:** Confirmed `PW3` `2.4 GHz` Wi-Fi association (`5/5` signal), `/usr/bin/curl`, and `MAX77696` `/sys/class/rtc/rtc1/wakealarm` + `powerd` `rtcWakeup` availability (noting BusyBox omits `rtcwake`).
+
+### 3. Daily Verdict & Key Metrics
+* **Status:** **Stage 2 (`wired_ai_dashboard`) COMPLETED & FROZEN (`5/5` Steps PASSED at `2026-11-30 19:00:22 PST`)**; ready for user-confirmed `acp` and Stage 3 (`wireless_rtc_dashboard`) planning.

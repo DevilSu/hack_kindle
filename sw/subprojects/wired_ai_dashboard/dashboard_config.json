@@ -1,0 +1,27 @@
+{
+  "default_orientation": "land_r",
+  "fl_intensity": 0,
+  "refresh_interval_sec": 45,
+  "gc16_every_n_frames": 15,
+  "touch_debounce_ms": 220,
+  "quota_windows": {
+    "rolling_short_hours": 5,
+    "rolling_daily_hours": 24,
+    "reference_caps_5h_tokens": {
+      "orchestrator": 3000000,
+      "gemini_pro": 3000000,
+      "flash_worker": 6000000,
+      "claude": 2000000
+    }
+  },
+  "project_cards_per_page": 2,
+  "structured_repo_allowlist": [
+    "hack_kindle",
+    "mic_arr_v2",
+    "gentoo_llwvs",
+    "learn_AI_CAD_design",
+    "learn_AI_PCB_design",
+    "mic_arr_spatial",
+    "realtime_anc"
+  ]
+}

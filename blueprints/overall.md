@@ -6,13 +6,13 @@
 | :--- | :--- |
 | <span style="color: #EBCB8B;">**Author**</span> | devilsu |
 | <span style="color: #EBCB8B;">**Created**</span> | 2026-11-29 PST |
-| <span style="color: #EBCB8B;">**Modified**</span> | 2026-11-29 PST |
-| <span style="color: #EBCB8B;">**Version**</span> | v1.0.0 |
+| <span style="color: #EBCB8B;">**Modified**</span> | 2026-11-30 19:00 PST |
+| <span style="color: #EBCB8B;">**Version**</span> | v1.1.0 |
 | <span style="color: #EBCB8B;">**Host / Target**</span> | `gs65` (`Ubuntu 26.04 LTS`) -> Kindle Paperwhite 3 (`PW3` / `DP75SDI` / `Musashi` / `Kindle 5.13.7`) |
-| <span style="color: #EBCB8B;">**Desired UX**</span> | Dedicated `1072 x 1448` (`300 PPI`) E-Ink Workstation Hub: AI Token Usage + Quota Reset Countdown + `projects_with_AI` Stage Tracker |
+| <span style="color: #EBCB8B;">**Desired UX**</span> | Adaptive `1448 x 1072` (`LAND-R` / `LAND-L`) & `1072 x 1448` (`PORTRAIT`) `300 PPI` `XL-1` Swiss Cockpit (`24–78 px` type, `PG 1/4` Repo Pager, `3`-Card Tap Carousel & `evdev` Touch Controls) |
 | <span style="color: #EBCB8B;">**Reference Template**</span> | [`learn_AI_CAD_design`](https://github.com/DevilSu/learn_AI_CAD_design) |
 | <span style="color: #EBCB8B;">**Supporting Research**</span> | [Audit & Jailbreak SOP](research/device_audit_and_jailbreak_process.md) / [Capabilities & Examples](research/post_jailbreak_capabilities_and_examples.md) / [Project Diary](diary.md) |
-| <span style="color: #EBCB8B;">**Status**</span> | <span style="color: #A3BE8C;">**Stage 1 (`jailbreak_and_toolchain`) Completed — Ready for Stage 2 (`wired_ai_dashboard`)**</span> |
+| <span style="color: #EBCB8B;">**Status**</span> | <span style="color: #A3BE8C;">**Stage 1 & Stage 2 (`wired_ai_dashboard`) Completed — Ready for Stage 3 (`wireless_rtc_dashboard`)**</span> |
 
 ---
 
@@ -36,19 +36,25 @@
 
 Because the `2015` `PW3` ships with an aging WebKit browser lacking modern ES6+/CSS Grid support and runs on `512 MB` LPDDR2 RAM over an older `glibc` userland, running live dashboards directly in the browser causes layout failures, sluggish refreshes, and heavy battery draw. Instead, `hack_kindle` splits responsibilities cleanly across host and device:
 
-* <span style="color: #EBCB8B;">**Host Collection & Rendering on `gs65` (`Python` + `Pillow`):**</span> All Antigravity log parsing, quota reset calculations, Git/stage scanning, typography, progress bars, and `1072 x 1448` (`300 PPI`) 8-bit grayscale dithering run on `gs65` in milliseconds, producing a deterministic monochrome PNG.
-* <span style="color: #EBCB8B;">**Target Display Engine (`FBInk` on `/dev/fb0`):**</span> The jailbroken Kindle receives the pre-rendered PNG (via `USBNetwork` `g_ether` push in Stage 2 or LAN HTTP pull in Stage 3) and paints it straight to the `i.MX6` EPDC with explicit `DU`/`GL16` partial waveforms and periodic `GC16` full-flash de-ghosting.
-* <span style="color: #EBCB8B;">**Zero Browser & Lockscreen Interference (Dual-Use KUAL App):**</span> Normal Kindle e-book reading stays intact; launching our dedicated `KUAL` launcher extension (`/mnt/us/extensions/ai_dashboard/`) provides 1-tap `Start Wired Dashboard`, `Start Wireless Dashboard`, and `Stop & Return to Reader` actions—suppressing Amazon's `lab126_gui` sleep screensaver and reclaiming `> 200 MB` RAM only while dashboard mode is active.
+* <span style="color: #EBCB8B;">**Host Collection & Adaptive `XL-1` Rendering on `gs65` (`Python` + `Pillow`):**</span> All Antigravity log parsing, quota reset calculations, Git/stage scanning, typography, segmented gauges, and `300 PPI` `8-bit` grayscale dithering run on `gs65` in milliseconds. Live hardware probing confirmed `PW3` (`Muscat` on `Wario`) has **no onboard IMU** (`event0` = `max77696-onkey`, `event1` = `cyttsp4_mt` `0..1071` x `0..1447`, `fbink -e` `canRotate=0`), so `gs65` renders the hardware-verified **`XL-1` Swiss Cockpit** (`24–78 px` / `5.8–18.7 pt` type, zero text `< 24 px`, `46–54 px` tall touch targets, `flIntensity=0` pure reflective default) and applies lossless `ROTATE_270` (`LAND-R`, default USB cable on right), `ROTATE_90` (`LAND-L`), or `0°` (`PORTRAIT`).
+* <span style="color: #EBCB8B;">**Target Display Engine (`FBInk` on `/dev/fb0`):**</span> The jailbroken Kindle receives the pre-rendered `1072 x 1448` PNG (via `USBNetwork` `g_ether` push in Stage 2 or LAN HTTP pull in Stage 3) and paints it straight to the `i.MX6` EPDC with explicit `GL16` / `DU` partial waveforms and periodic `GC16` full-flash de-ghosting.
+* <span style="color: #EBCB8B;">**Zero Browser & Lockscreen Interference (Dual-Use `KUAL` App + Safety Trap):**</span> Normal Kindle e-book reading stays intact; launching `/mnt/us/extensions/ai_dashboard/` provides `Start Wired [LAND-R / LAND-L / PORTRAIT]`, `Start Wireless`, and `Stop & Return to Reader` actions—suppressing Amazon's screensaver (`preventScreenSaver 1`) and pausing `cvm` / `awesome` / `pillowd` via `SIGSTOP`/`SIGCONT` (with an `EXIT`/`HUP`/`INT`/`TERM` trap for `< 0.5 s` Reader resume).
+
+For both host canvas rotation and Stage 2 `/dev/input/event1` (`cyttsp4_mt`) touch coordinate inversion across $(W, H) = (1072, 1448)$, logical UI pixels $(x_L, y_L)$ map deterministically to physical framebuffer coordinates $(x_{\text{fb}}, y_{\text{fb}})$ via:
+
+$$
+(x_{\text{fb}},\, y_{\text{fb}}) = \begin{cases} (x_L,\, y_L) & \text{Portrait } (1072 \times 1448) \\[4pt] (W - 1 - y_L,\, x_L) & \text{Landscape USB-Right } (1448 \times 1072,\ \text{ROTATE\_270}) \\[4pt] (y_L,\, H - 1 - x_L) & \text{Landscape USB-Left } (1448 \times 1072,\ \text{ROTATE\_90}) \end{cases}
+$$
 
 ### <span style="color: #81A1C1;">**1.2 Telemetry Collectors & Subsystem Breakdown**</span>
 
 | <span style="color: #EBCB8B;">**Subsystem / Collector**</span> | <span style="color: #EBCB8B;">**Data Source on `gs65` / `PW3`**</span> | <span style="color: #EBCB8B;">**Role in Workstation Hub**</span> |
 | :--- | :--- | :--- |
 | <span style="color: #EBCB8B;">**AI Token Collector**</span> | `~/.gemini-account2/antigravity-cli/brain/*/.system_generated/logs/transcript.jsonl` (Primary) + `~/.gemini/...` (Secondary) | Aggregates per-model `input_tokens`, `cache_read_tokens`, `output_tokens`, and `created_at` timestamps, deduplicated by `(st_dev, st_ino)` so `antigravity-cli-daemon-2.service` `bwrap` bind mounts never double-count |
-| <span style="color: #EBCB8B;">**Quota & Reset Engine**</span> | `agy models` tiers + configurable rolling/fixed reset schedule + `antigravity_state.pbtxt` metadata | Displays remaining window budget bars (`Orchestrator`, `Gemini 4`, `Claude 5.5`) and live `Reset In: HHh MMm` countdown |
-| <span style="color: #EBCB8B;">**`projects_with_AI` Tracker**</span> | `../*/readme.md` Stage tables, `../**/blueprints/diary.md` `Day X` entries, and `git log -1` / `git status` | Computes completed vs. total stages, `[#####-----]` progress bars, current milestone name, and last activity age across all active workspace repos |
-| <span style="color: #EBCB8B;">**Host & Thread Strip**</span> | `conversation_summaries.db`, `systemctl --user is-active antigravity-telegram.service`, `tailscale0`, host sensors | Shows most recent active chat thread, Telegram bridge health, Tailscale link state, and `gs65` CPU/NVMe status |
-| <span style="color: #EBCB8B;">**Kindle Display, KUAL & Touch**</span> | `/mnt/us/extensions/ai_dashboard/` (`KUAL` app), `FBInk` (`gc16`/`gl16`/`du`), `/dev/input/event*` (Stage 4), `sysfs` frontlight, `MAX77696` `rtcwake` (Stage 3) | Provides 1-tap `Start Wired` / `Start Wireless` / `Stop & Return to Reader` launcher controls, draws `1072 x 1448` PNGs with anti-ghosting flashes, handles RTC deep sleep, and decodes tap zones |
+| <span style="color: #EBCB8B;">**Quota & Reset Engine**</span> | `agy models` tiers + tunable `5 h` / `24 h` reference caps + `Reset In` countdown | Displays rolling `5 h` + `24 h` `8`-segment model gauges (`Orchestrator`, `Gemini 4 Pro`, `Flash Worker`, `Claude 5.5`) and live `Reset In: HHh MMm` countdown |
+| <span style="color: #EBCB8B;">**`projects_with_AI` Tracker**</span> | `../*/readme.md` Stage tables, `../**/blueprints/diary.md` `Day X` entries, and `git log -1` / `git status` | Scans `7` structured blueprint repos sorted by recency and paginates **`2` large `426 px` cards/page (`PG 1/4..4/4`)** with `[S0..S4]` stage pills, `Day X`, `git` status, and wrapped diary summary |
+| <span style="color: #EBCB8B;">**Live Workstation Carousel**</span> | `conversation_summaries.db` (`?mode=ro`), `antigravity-telegram.service`, `tailscale0`, `gs65` CPU/temp/RAM, `max77696-battery` | Bottom-left **tap-only `3`-card carousel** (`1/3 Active Threads` -> `2/3 Telegram / Tailscale / USB SSH` -> `3/3 gs65 Vitals + PW3 Battery`) holding selection until tapped |
+| <span style="color: #EBCB8B;">**Kindle Display, `KUAL` & Touch**</span> | `/mnt/us/extensions/ai_dashboard/` (`KUAL` app), `FBInk` (`gl16`/`gc16`/`du`), `/dev/input/event1` (`cyttsp4_mt`), `flIntensity=0`, `MAX77696` `rtcwake` (Stage 3) | Pauses `cvm`/`awesome`/`pillowd` with `< 0.5 s` `SIGCONT` recovery; handles Stage 2 touch hitboxes (`<> LAND-R`, `< PREV`, `NEXT >`, `< 1/3 ●○○ >`, `[RDR]`) over `0.3 ms` USB SSH plus Stage 3 RTC sleep |
 
 ---
 
@@ -58,18 +64,20 @@ Because the `2015` `PW3` ships with an aging WebKit browser lacking modern ES6+/
 
 ```mermaid
 flowchart LR
-    subgraph HOST ["gs65 Host Collectors & Renderer (Python)"]
+    subgraph HOST ["gs65 Host Collectors & XL-1 Renderer (Python)"]
         AGY["Antigravity Logs<br/>(.gemini-account2 Primary + inode dedup)"]
-        QUOTA["Quota & Reset Engine<br/>(agy models + Window/Reset Clock)"]
-        REPOS["projects_with_AI Scanner<br/>(readme.md Stages, diary.md & git status)"]
-        AGY --> RENDER["1072 x 1448 Pillow Renderer<br/>(Grayscale E-Ink PNG)"]
+        QUOTA["Quota & Reset Engine<br/>(agy models + 5h/24h Reference Caps)"]
+        REPOS["projects_with_AI Paged Scanner<br/>(7 Repos, 2 Cards/Page, PG 1/4)"]
+        CAROUSEL["3-Card Tap Carousel<br/>(Threads / Daemons / gs65 & PW3 Vitals)"]
+        AGY --> RENDER["Responsive XL-1 Pillow Renderer<br/>(1448x1072 LAND-R/L & 1072x1448)"]
         QUOTA --> RENDER
         REPOS --> RENDER
+        CAROUSEL --> RENDER
     end
 
-    RENDER -->|"Stage 2 (Wired First): USB g_ether 192.168.15.244"| FB["Kindle PW3 FBInk<br/>(DU/GL16 + Periodic GC16 Flash)"]
+    RENDER -->|"Stage 2 (Wired First): USB g_ether 192.168.15.244"| FB["Kindle PW3 FBInk<br/>(GL16 Updates + Periodic GC16 Flash)"]
     RENDER -.->|"Stage 3 (Wireless Next): LAN HTTP + rtcwake"| FB
-    TOUCH["Stage 4 Touch Input<br/>(/dev/input/event* Page Switcher)"] -.->|"SSH / HTTP Trigger"| RENDER
+    TOUCH["Stage 2 Touch Input<br/>(/dev/input/event1 cyttsp4_mt)"] -->|"0.3 ms USB SSH evdev"| RENDER
 ```
 
 ### <span style="color: #81A1C1;">**2.2 Stage 2 Wired vs. Stage 3 Wireless-RTC Comparison & Power Physics**</span>
@@ -103,9 +111,9 @@ graph LR
 
     S0["Stage 0: Audit, Backup & Research<br/>UTF-8 Clone (668 MiB) & Capability Map"]:::done -->
     S1["Stage 1: Jailbreak & Core Toolchain<br/>WinterBreak, OTA Lock, g_ether SSH & FBInk"]:::done -->
-    S2["Stage 2: Wired USB Dashboard<br/>g_ether + FBInk Token & Stage Tracker"]:::next -->
-    S3["Stage 3: Wireless RTC Dashboard<br/>Wi-Fi + MAX77696 Deep-Sleep Pull Loop"]:::future -->
-    S4["Stage 4: Touch Controls & Desk Dock<br/>Raw /dev/input Pager + build123d Stand"]:::future
+    S2["Stage 2: Wired USB Dashboard<br/>XL-1 Cockpit + evdev Touch Pager"]:::done -->
+    S3["Stage 3: Wireless RTC Dashboard<br/>Wi-Fi + MAX77696 Deep-Sleep Pull Loop"]:::next -->
+    S4["Stage 4: Cordless Touch & Desk Dock<br/>Local evdev Daemon + build123d Stand"]:::future
 ```
 
 ### <span style="color: #81A1C1;">**3.2 Subproject Scope Breakdown**</span>
@@ -114,9 +122,9 @@ graph LR
 | :---: | :--- | :--- | :---: |
 | <span style="color: #EBCB8B;">**Stage 0**</span> | **`research` & `backups`** | Baseline `PW3` (`5.13.7`) audit, `,utf8` remount restoring `108/140` CJK filenames, verified `1:1` stock mirror (`202` dirs, `908` files, `668.05 MiB`, `0` SHA-256 mismatches), live `145 MB` OTA catch, and capability study ([Audit](research/device_audit_and_jailbreak_process.md) / [Capabilities](research/post_jailbreak_capabilities_and_examples.md)). | <span style="color: #A3BE8C;">**Completed**</span> |
 | <span style="color: #EBCB8B;">**Stage 1**</span> | **`jailbreak_and_toolchain`** | Purged `update.bin.tmp.partial`, ran `WinterBreak v2.1.0` (`KMC v2.6.0`), installed `PEKI` + `MRPI` + `USBNetwork 0.22.N`, locked `otaupd.bck`/`otav3.bck`, and verified `Kindle-Direct` `g_ether` (`192.168.15.244`) root SSH + `FBInk` `1072 x 1448` smoke render ([Phase 1](jailbreak_and_toolchain/phase_1.md) / [Summary](jailbreak_and_toolchain/summary.md) / [Evidence](jailbreak_and_toolchain/backup_evidences.md)). | <span style="color: #A3BE8C;">**Completed**</span> |
-| <span style="color: #EBCB8B;">**Stage 2**</span> | **`wired_ai_dashboard`** | Wired-first dashboard over single-cable USB `g_ether`: `.gemini-account2` (inode-deduplicated) token collector, configurable quota reset countdown, `projects_with_AI/*/readme.md` stage parser, `Pillow` `1072 x 1448` grayscale renderer, `30–60 s` `fbink` push loop, and `KUAL` launcher app (`/mnt/us/extensions/ai_dashboard/`) with `Start Wired Dashboard` / `Stop & Return to Reader`. | <span style="color: #88C0D0;">**Next Up**</span> |
-| <span style="color: #EBCB8B;">**Stage 3**</span> | **`wireless_rtc_dashboard`** | Unplug USB for cordless wall/desk operation: lightweight `gs65` LAN HTTP PNG server + `PW3` `MAX77696` `rtcwake` burst script (`5–15 min` cadence, Wi-Fi auto-off, battery SoC telemetry & empirical discharge log) wired into the `Start Wireless Dashboard` `KUAL` entry. | <span style="color: #4C566A;">**Planned**</span> |
-| <span style="color: #EBCB8B;">**Stage 4**</span> | **`touch_and_desk_dock`** | Stop `lab126_gui`, read `/dev/input/event*` taps for multi-page views (Overview / Per-Project / Quota Detail / Force `GC16` Refresh), and pair with a parametric `build123d` angled desk dock built via `learn_AI_CAD_design`. | <span style="color: #4C566A;">**Planned**</span> |
+| <span style="color: #EBCB8B;">**Stage 2**</span> | **`wired_ai_dashboard`** | Hardware-verified **`XL-1` Swiss Cockpit** (`1448 x 1072` `LAND-R`/`LAND-L` & `1072 x 1448` `PORTRAIT`, `24–78 px` type @ `300 PPI`, `bl_power=4` true-zero LED cut) over USB `g_ether`: `.gemini-account2` inode-dedup collectors, `45 s` live refresh, `2`-card/page `PG 1/4` tracker, tap-only `3`-card carousel, `0.17–0.23 s` `evtest --grab` touch controls, and crash-safe `KUAL` launcher ([Phase 1](wired_ai_dashboard/phase_1.md) / [Summary](wired_ai_dashboard/summary.md) / [Evidence](wired_ai_dashboard/backup_evidences.md)). | <span style="color: #A3BE8C;">**Completed**</span> |
+| <span style="color: #EBCB8B;">**Stage 3**</span> | **`wireless_rtc_dashboard`** | Unplug USB for cordless wall/desk operation: lightweight `gs65` LAN HTTP PNG server + `PW3` `MAX77696` `wakealarm` / `powerd` burst script (`5–15 min` cadence, Wi-Fi auto-off, battery SoC telemetry & empirical discharge log) wired into the `Start Wireless Dashboard` `KUAL` entry. | <span style="color: #88C0D0;">**Next Up**</span> |
+| <span style="color: #EBCB8B;">**Stage 4**</span> | **`touch_and_desk_dock`** | Untethered local on-Kindle `/dev/input/event1` (`cyttsp4_mt`) touch daemon for cordless Stage 3 operation (force `GC16` refresh, HTTP view switching), paired with a parametric `build123d` angled desk dock built via `learn_AI_CAD_design` with `LAND-R`/`LAND-L` USB cable relief (and optional USB tilt sensor). | <span style="color: #4C566A;">**Planned**</span> |
 
 ---
 
@@ -131,17 +139,17 @@ hack_kindle/
 ├── backups/                                        # [Gitignored] Full UTF-8 stock PW3 snapshot (668.05 MiB)
 │   └── pw3_stock_5.13.7_2026-11-29/                # BACKUP_MANIFEST.json + 1:1 kindle_root/ mirror
 ├── blueprints/
-│   ├── overall.md                                  # Locked v1.0.0 wired-first -> wireless-RTC architecture plan
+│   ├── overall.md                                  # Locked v1.1.0 adaptive XL-1 wired-first architecture
 │   ├── diary.md                                    # Append-only daily engineering journal (RULE-DIARY-001)
 │   ├── research/                                   # Stage 0 PW3 audit, mount SOP & capability survey
-│   ├── jailbreak_and_toolchain/                    # Stage 1: phase_1.md + backup_evidences.md
-│   ├── wired_ai_dashboard/                         # Stage 2 (Planned): USB g_ether dashboard specs
-│   ├── wireless_rtc_dashboard/                     # Stage 3 (Planned): Wi-Fi + rtcwake deep-sleep specs
-│   └── touch_and_desk_dock/                        # Stage 4 (Planned): Touch evdev UI + build123d dock specs
+│   ├── jailbreak_and_toolchain/                    # Stage 1 (Done): phase_1.md, summary.md & evidences
+│   ├── wired_ai_dashboard/                         # Stage 2 (Done): phase_1.md, summary.md & evidences
+│   ├── wireless_rtc_dashboard/                     # Stage 3 (Next): Wi-Fi + MAX77696 wakealarm specs
+│   └── touch_and_desk_dock/                        # Stage 4 (Planned): Cordless touch + build123d dock
 ├── hw/
-│   ├── common/                                     # PW3 dimensions, bezel cutouts & USB/PMIC profiles
+│   ├── common/                                     # PW3 dimensions, cyttsp4_mt range & USB/PMIC profile
 │   └── subprojects/                                # Per-stage hardware & enclosure deliverables
 └── sw/
-    ├── common/                                     # Shared 1072x1448 Pillow UI kit & SSH/FBInk helpers
+    ├── common/                                     # Shared 300 PPI XL-1 Pillow kit & SSH/FBInk helpers
     └── subprojects/                                # Per-stage host collectors, renderers & Kindle scripts
 ```
