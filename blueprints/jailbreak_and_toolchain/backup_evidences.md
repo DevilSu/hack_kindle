@@ -1,6 +1,6 @@
-# Stage 1 (`jailbreak_and_toolchain`): Verification & Backup Evidences
+# Stage 1 (`jailbreak_and_toolchain`): Verification and Backup Evidences
 
-> **Rule Reference**: `RULE-EVID-001` (`../../dvs_skills/rules/backup_evidences.md`)  
+> **Rule Reference**: `RULE-EVID-001`  
 > **Subproject**: `jailbreak_and_toolchain`  
 > **Status**: Completed & Verified Across All Stage 1 Steps (`2026-11-29 19:24:09 PST`)  
 
@@ -8,15 +8,15 @@
 
 ## Phase 1 Evidences (`phase_1.md`)
 
-### Step 1.1: Pre-Jailbreak OTA Purge & WinterBreak Payload Staging
-- **Phase**: [phase_1.md#step-11-pre-jailbreak-ota-purge--winterbreak-payload-staging](phase_1.md#step-11-pre-jailbreak-ota-purge--winterbreak-payload-staging)
+### Step 1.1: Pre-Jailbreak OTA Purge and WinterBreak Payload Staging
+- **Phase**: [phase_1.md#step-11-pre-jailbreak-ota-purge-and-winterbreak-payload-staging](phase_1.md#step-11-pre-jailbreak-ota-purge-and-winterbreak-payload-staging)
 - **Completed**: 2026-11-29 18:12:17
 - **Status**: VERIFIED PASS
 
 #### 1. Verification Objective
 Confirm `update.bin.tmp.partial` (`145,331,546 B`) is purged from the Kindle root after SHA-256 verification against the backup manifest, stale store `LocalStorage` entries are cleared, zero stray root `*.bin` files exist, and all `WinterBreak v2.1.0` (`hdnext`), `PEKI v1.0` (`KUAL.sh` + `KUAL.jar`), `MRPI 1.7.N-r19303`, `USBNetwork 0.22.N-r19297` (`pw2_and_up`), `renameotabin`, and `armel` `FBInk` binaries are staged with non-zero byte counts prior to safe USB unmount.
 
-#### 2. Quantitative Results & Logs
+#### 2. Quantitative Results and Logs
 Verified upstream archive checksums in `downloads/`:
 
 | Archive | Size (`B`) | SHA-256 |
@@ -58,7 +58,7 @@ Live `stage_payloads.py --verify-only` output (`2026-11-29 18:12:17 PST`):
 }
 ```
 
-#### 3. Visual & Structural Evidence
+#### 3. Visual and Structural Evidence
 Staging actions cleared `update.bin.tmp.partial` (`145,331,546 B` preserved in `backups/`) and stale `2021` `amazon.cn`/`amazon.com` `LocalStorage` files, copied `17` `WinterBreak` files (including hidden `.active_content_sandbox`), staged `Update_usbnet_0.22.N_install_pw2_and_up.bin` strictly inside `mrpackages/`, and left `2.517 GiB` (`2,703,056,896 B`) free on `/dev/sda1`.
 
 #### 4. Reproducibility Command
@@ -68,15 +68,15 @@ python3 sw/subprojects/jailbreak_and_toolchain/stage_payloads.py --verify-only
 
 ---
 
-### Step 1.2: On-Device WinterBreak Execution, Hotfix Persistence & KUAL/MRPI Bootstrap
-- **Phase**: [phase_1.md#step-12-on-device-winterbreak-execution-hotfix-persistence--kualmrpi-bootstrap](phase_1.md#step-12-on-device-winterbreak-execution-hotfix-persistence--kualmrpi-bootstrap)
+### Step 1.2: On-Device WinterBreak Execution, Hotfix Persistence and KUAL/MRPI Bootstrap
+- **Phase**: [phase_1.md#step-12-on-device-winterbreak-execution-hotfix-persistence-and-kualmrpi-bootstrap](phase_1.md#step-12-on-device-winterbreak-execution-hotfix-persistence-and-kualmrpi-bootstrap)
 - **Completed**: 2026-11-29 19:24:09
 - **Status**: VERIFIED PASS
 
 #### 1. Verification Objective
 Verify `WinterBreak` (`v2.1.0` / `jb.sh`) executed cleanly via `Mesquito`, persisted developer keys (`KMC v2.6.0`), created `/mnt/us/documents/JAILBROKEN.txt`, and installed `USBNetwork` (`0.22.N-r19297`) via `;log mrpi` with zero leftover `.bin` files in `/mnt/us/mrpackages`.
 
-#### 2. Quantitative Results & Logs
+#### 2. Quantitative Results and Logs
 Live SSH readback via `verify_usb_ssh_fbink.py`:
 
 ```text
@@ -92,7 +92,7 @@ mrpi_log_tail:
   Success! :)
 ```
 
-#### 3. Visual & Structural Evidence
+#### 3. Visual and Structural Evidence
 `KUAL` (`PEKI.zip`) and `USBNetwork` (`Update_usbnet_0.22.N_install_pw2_and_up.bin`) installed cleanly via `;log mrpi` without error banners, and toggling `USBNetwork` ON inside `KUAL` switched the USB gadget to `0525:a4a2 Linux-USB Ethernet/RNDIS Gadget`.
 
 #### 4. Reproducibility Command
@@ -110,7 +110,7 @@ python3 sw/subprojects/jailbreak_and_toolchain/verify_usb_ssh_fbink.py --no-rend
 #### 1. Verification Objective
 Confirm system OTA binaries (`/usr/bin/otaupd`, `/usr/bin/otav3`) are renamed to `.bck` so `Kindle 5.13.7` cannot auto-update when Wi-Fi is active.
 
-#### 2. Quantitative Results & Logs
+#### 2. Quantitative Results and Logs
 Live SSH root filesystem readback (`2026-11-29 19:24:09 PST`):
 
 ```text
@@ -120,7 +120,7 @@ flags: otaupd=NO otaupd.bck=YES otav3=NO otav3.bck=YES
 -rwxr-xr-x    1 root     root         84564 Jul 31  2021 /usr/bin/otav3.bck
 ```
 
-#### 3. Visual & Structural Evidence
+#### 3. Visual and Structural Evidence
 Both OTA binaries (`otaupd.bck` and `otav3.bck`) are verified locked on the read-only rootfs while `extensions/renameotabin/` remains staged in `KUAL` to run `Restore` prior to any intentional factory reset or firmware change.
 
 #### 4. Reproducibility Command
@@ -130,15 +130,15 @@ python3 sw/subprojects/jailbreak_and_toolchain/verify_usb_ssh_fbink.py --no-rend
 
 ---
 
-### Step 1.4: USBNetwork (g_ether) Root SSH & FBInk 1072x1448 Framebuffer Smoke Test
-- **Phase**: [phase_1.md#step-14-usbnetwork-g_ether-root-ssh--fbink-1072x1448-framebuffer-smoke-test](phase_1.md#step-14-usbnetwork-g_ether-root-ssh--fbink-1072x1448-framebuffer-smoke-test)
+### Step 1.4: USBNetwork (g_ether) Root SSH and FBInk 1072x1448 Framebuffer Smoke Test
+- **Phase**: [phase_1.md#step-14-usbnetwork-g_ether-root-ssh-and-fbink-1072x1448-framebuffer-smoke-test](phase_1.md#step-14-usbnetwork-g_ether-root-ssh-and-fbink-1072x1448-framebuffer-smoke-test)
 - **Completed**: 2026-11-29 19:24:09
 - **Status**: VERIFIED PASS
 
 #### 1. Verification Objective
 Confirm single-cable USB `g_ether` connectivity (`Kindle-Direct` host `192.168.15.201/24` <-> `PW3` `192.168.15.244`), passwordless `BatchMode=yes` Ed25519 SSH authentication, hardware `FBInk` geometry probe (`1072 x 1448` @ `300 DPI`), and crisp full-flash (`-c -f`) PNG rendering on the `PW3` display.
 
-#### 2. Quantitative Results & Logs
+#### 2. Quantitative Results and Logs
 Live `verify_usb_ssh_fbink.py` (`2026-11-29 19:24:09 PST`) + `--no-render` idempotent re-check (`ssh_key_newly_installed: false`):
 
 ```json
@@ -172,7 +172,7 @@ Live `verify_usb_ssh_fbink.py` (`2026-11-29 19:24:09 PST`) + `--no-render` idemp
 }
 ```
 
-#### 3. Visual & Structural Evidence
+#### 3. Visual and Structural Evidence
 Rendered `1072 x 1448` (`8-bit` `'L'`) verification card (`59,997 B`) pushed over USB RNDIS SSH and displayed on the `PW3` (`mxc_epdc_fb`) with full-flash `GC16` clear and 16-level grayscale calibration strip:
 
 ![Stage 1 FBInk Smoke Card](../../hw/subprojects/jailbreak_and_toolchain/stage1_smoke_card.png)

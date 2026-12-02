@@ -1,8 +1,8 @@
-# <span style="color: #88C0D0;">**Post-Jailbreak Capabilities, Power Physics & Project Examples (`PW3`)**</span>
+# Post-Jailbreak Capabilities, Power Physics and Project Examples (`PW3`)
 
-### <span style="color: #81A1C1;">**Filename:** `post_jailbreak_capabilities_and_examples.md`</span>
+### **Filename:** `post_jailbreak_capabilities_and_examples.md`
 
-| <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
+| **Field** | **Details** |
 | :--- | :--- |
 | **Author** | hack_kindle |
 | **Created** | 2026-11-29 PST |
@@ -12,16 +12,16 @@
 
 ---
 
-## <span style="color: #88C0D0;">**Table of Contents**</span>
-- [<span style="color: #88C0D0;">**1. Unlocked Linux Subsystems & Hardware Primitives**</span>](#1-unlocked-linux-subsystems--hardware-primitives)
-- [<span style="color: #88C0D0;">**2. Display Waveform & Battery Power Physics**</span>](#2-display-waveform--battery-power-physics)
-- [<span style="color: #88C0D0;">**3. Six Concrete Post-Jailbreak Project Examples**</span>](#3-six-concrete-post-jailbreak-project-examples)
-- [<span style="color: #88C0D0;">**4. Hardware Guardrails & Real-World Limits**</span>](#4-hardware-guardrails--real-world-limits)
-- [<span style="color: #88C0D0;">**5. Recommended Next Alignment Choices**</span>](#5-recommended-next-alignment-choices)
+## Table of Contents
+- [**1. Unlocked Linux Subsystems and Hardware Primitives**](#1-unlocked-linux-subsystems-and-hardware-primitives)
+- [**2. Display Waveform and Battery Power Physics**](#2-display-waveform-and-battery-power-physics)
+- [**3. Six Concrete Post-Jailbreak Project Examples**](#3-six-concrete-post-jailbreak-project-examples)
+- [**4. Hardware Guardrails and Real-World Limits**](#4-hardware-guardrails-and-real-world-limits)
+- [**5. Recommended Next Alignment Choices**](#5-recommended-next-alignment-choices)
 
 ---
 
-## <span style="color: #88C0D0;">**1. Unlocked Linux Subsystems & Hardware Primitives**</span>
+## 1. Unlocked Linux Subsystems and Hardware Primitives
 
 Once jailbroken with `Hotfix`, `MRPI`, `KUAL`, `USBNetwork`, and `FBInk`, the `PW3` stops being a locked Amazon bookstore client and operates as a full root-accessible **ARMv7 embedded Linux node (`512 MB` RAM, `300 PPI` sunlight-readable e-ink touchscreen, Wi-Fi, USB OTG gadget, and RTC sleep controller)**.
 
@@ -41,7 +41,7 @@ flowchart TD
     TOUCH -->|"MQTT / HTTP Webhook"| HOST
 ```
 
-### <span style="color: #81A1C1;">1.1 What Jailbreaking Actually Unlocks</span>
+### 1.1 What Jailbreaking Actually Unlocks
 
 1. **Full Root Linux & Dual Networking (`USBNetwork`):**
    - Root SSH login via **`USBNetwork`** over Wi-Fi or single-cable **USB Ethernet (`g_ether` / RNDIS)** with Kindle default IP `192.168.15.244` and host IP `192.168.15.201`.
@@ -61,9 +61,9 @@ flowchart TD
 
 ---
 
-## <span style="color: #88C0D0;">**2. Display Waveform & Battery Power Physics**</span>
+## 2. Display Waveform and Battery Power Physics
 
-### <span style="color: #81A1C1;">2.1 EPDC Waveform Modes (`FBInk`)</span>
+### 2.1 EPDC Waveform Modes (`FBInk`)
 
 | Mode | Typical Update Latency | Shades / Fidelity | Ghosting Behavior | Ideal Dashboard Role |
 | :--- | :---: | :---: | :--- | :--- |
@@ -72,7 +72,7 @@ flowchart TD
 | **`DU` (Direct Update)** | `~120–260 ms` | 1-bit monochrome (B/W) | Low ghosting | Instant button-press highlight, clock digits, counters |
 | **`A2` (Animation)** | `~80–120 ms` | 1-bit monochrome (B/W) | Accumulates ghosting fast | Live `kterm` scrolling or rapid metric ticks |
 
-### <span style="color: #81A1C1;">2.2 Battery Autonomy Modeling (`1350–1420 mAh` Cell)</span>
+### 2.2 Battery Autonomy Modeling (`1350–1420 mAh` Cell)
 
 Because an e-ink Carta screen consumes **zero power to hold a static image**, cordless runtime depends almost entirely on the duty cycle of active wake bursts ($I_{\text{active}}$ during $t_{\text{wake}}$ per interval $T_{\text{period}}$) plus standby sleep draw ($I_{\text{sleep}}$):
 
@@ -96,9 +96,9 @@ Using typical measured `PW3` operating profiles ($C_{\text{batt}} \approx 1400\t
 
 ---
 
-## <span style="color: #88C0D0;">**3. Six Concrete Post-Jailbreak Project Examples**</span>
+## 3. Six Concrete Post-Jailbreak Project Examples
 
-### <span style="color: #81A1C1;">Example 1: Single-Cable USB-Ethernet NAS & `host` Telemetry Monitor</span>
+### Example 1: Single-Cable USB-Ethernet NAS and `host` Telemetry Monitor
 * **Concept:** Plug the `PW3` via a single Micro-USB cable into `host` or a Linux NAS (`TrueNAS`, `Unraid`, `Proxmox`, Raspberry Pi). No Wi-Fi credentials or battery drain needed.
 * **Data Pipeline:** A `Python` + `Pillow` daemon on `host` renders a crisp `1072 x 1448` 8-bit grayscale dashboard PNG every `30–60 s` and pushes it via `scp` or `nc`/HTTP over `192.168.15.244`, where a tiny Kindle script calls `fbink` (forcing a full flash every 15 frames):
   ```bash
@@ -107,32 +107,32 @@ Using typical measured `PW3` operating profiles ($C_{\text{batt}} \approx 1400\t
   ```
 * **Metrics Displayed:** ZFS/RAID/NVMe disk SMART temps and free space, CPU/GPU thermals (`GTX 1070 Max-Q` / host load), `Tailscale` tunnel status (`tailscale0`), Docker container health, and long-running `FPGA` / `pytest` / soak-test build progress.
 
-### <span style="color: #81A1C1;">Example 2: Cordless RTC Deep-Sleep Home Hub (`TRMNL` / Home Assistant Frame)</span>
+### Example 2: Cordless RTC Deep-Sleep Home Hub (`TRMNL` and Home Assistant Frame)
 * **Concept:** Mount the Kindle wirelessly on a wall, desk stand, or refrigerator. It wakes from deep suspend on a `15–60 min` schedule, fetches a pre-rendered `1072 x 1448` PNG over Wi-Fi, updates via `FBInk`, and immediately drops Wi-Fi + returns to suspend.
 * **Ecosystem Options:**
   * **Home Assistant:** Run `sibbl/hass-lovelace-kindle-screensaver` (Docker) to snapshot any Lovelace view into e-ink-tuned grayscale PNGs.
   * **Custom Python / TRMNL-Style Backend:** Serve a single static `/dash.png` from `host` or a Raspberry Pi combining indoor/outdoor weather, Google/CalDAV calendar agenda, solar/power usage, transit alerts, or air quality.
 
-### <span style="color: #81A1C1;">Example 3: Interactive Capacitive-Touch Control Pad (Zero Browser Overhead)</span>
+### Example 3: Interactive Capacitive-Touch Control Pad (Zero Browser Overhead)
 * **Concept:** Instead of fighting the outdated 2015 Kindle web browser, stop `lab126_gui`, render a 2x4 or 3x4 grid of high-contrast vector buttons via `FBInk`, and read `/dev/input/event*` coordinates directly in a background daemon.
 * **User Experience:**
   - Tapping a tile flashes an instant `~150 ms` `DU`-mode box invert for tactile confirmation and fires an HTTP POST / MQTT message (`lights/office/toggle`, `nas/scrub`, `ac/preset`, `scene/movie`, `host/trigger_backup`).
   - Optional frontlight pulse: blink the `PW3` frontlight gently when a NAS disk warning or build-finished notification arrives at night.
 
-### <span style="color: #81A1C1;">Example 4: Eye-Strain-Free Linux Terminal & `tmux` Log Monitor (`kterm`)</span>
+### Example 4: Eye-Strain-Free Linux Terminal and `tmux` Log Monitor (`kterm`)
 * **Concept:** Install **`kterm`** (native `PW3` GTK/Matchbox terminal emulator with optional on-screen keyboard) and SSH straight into `host` (`192.168.15.201` or LAN) attached to a shared `tmux` session.
 * **Best Use:** Quietly watching `journalctl -f`, Vivado synthesis logs, audio soak tests, or `htop` on a crisp paper-like `300 PPI` display next to your main monitor.
 
-### <span style="color: #81A1C1;">Example 5: Dual-Mode Academic Paper & E-Book Powerhouse (`KOReader`)</span>
+### Example 5: Dual-Mode Academic Paper and E-Book Powerhouse (`KOReader`)
 * **Concept:** Jailbreaking never forces a permanent sacrifice of reading capabilities. Install **`KOReader`** (`;kpm install koreader` or `MRPI`) alongside dashboard scripts and switch modes with one tap in `KUAL`.
 * **Why `KOReader` Beats Stock:** Hardware-accelerated multi-column PDF cropping/reflow for IEEE/arXiv papers, native EPUB/CBZ/DJVU support, wireless Calibre/Syncthing sync, custom gesture zones, and night-mode frontlight control down to true `0`.
 
-### <span style="color: #81A1C1;">Example 6: Custom 3D-Printed Enclosure / Dock (`learn_AI_CAD_design` Synergy)</span>
+### Example 6: Custom 3D-Printed Enclosure and Dock (`learn_AI_CAD_design` Synergy)
 * **Concept:** Measure the `PW3` bezel + recessed Micro-USB port and generate a parametric **`build123d`** desk stand or VESA/magnetic wall bezel in `learn_AI_CAD_design` (with hidden right-angle Micro-USB cable routing so the `PW3` looks like a purpose-built industrial appliance).
 
 ---
 
-## <span style="color: #88C0D0;">**4. Hardware Guardrails & Real-World Limits**</span>
+## 4. Hardware Guardrails and Real-World Limits
 
 1. **2015 WebKit Engine (`com.lab126.browser`):** Lacks modern ES6+/CSS Grid/Flexbox features—native Home Assistant Lovelace cards or React dashboards fail or crawl locally. **Rule:** Render PNGs server-side or serve minimal ES5 HTML/SVG if a browser mode is ever used.
 2. **`2.4 GHz`-Only `802.11n` Wi-Fi:** Does not see `5 GHz`-only SSIDs; ensure your LAN/IoT SSID broadcasts on `2.4 GHz` (or use `g_ether` USB networking).
@@ -142,7 +142,7 @@ Using typical measured `PW3` operating profiles ($C_{\text{batt}} \approx 1400\t
 
 ---
 
-## <span style="color: #88C0D0;">**5. Recommended Next Alignment Choices**</span>
+## 5. Recommended Next Alignment Choices
 
 Before drafting `blueprints/overall.md` and `blueprints/jailbreak_and_toolchain/phase_1.md` (`DIR-PLAN-001`), align on two questions:
 
@@ -154,7 +154,7 @@ Before drafting `blueprints/overall.md` and `blueprints/jailbreak_and_toolchain/
 
 ---
 
-## <span style="color: #88C0D0;">**6. Cross-References**</span>
+## 6. Cross-References
 
 * **Repository Dashboard:** [readme.md](../../readme.md)
 * **Immutable Project Diary:** [diary.md](../diary.md)

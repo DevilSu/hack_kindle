@@ -1,6 +1,6 @@
-# Stage 3 (`wireless_rtc_dashboard`): Verification & Backup Evidences
+# Stage 3 (`wireless_rtc_dashboard`): Verification and Backup Evidences
 
-> **Rule Reference**: `RULE-EVID-001` (`../../dvs_skills/rules/backup_evidences.md`)  
+> **Rule Reference**: `RULE-EVID-001`  
 > **Subproject**: `wireless_rtc_dashboard`  
 > **Status**: **COMPLETED & VERIFIED (`4/4` Steps PASSED — `2026-12-01 19:26:20 PST`)**
 
@@ -8,15 +8,15 @@
 
 ## Phase 1 Evidences (`phase_1.md`)
 
-### Step 3.1: Top-Bar [SYNC] Hitbox & host LAN HTTP Frame/Layout Server
-- **Phase**: [phase_1.md#step-31-top-bar-sync-hitbox--host-lan-http-framelayout-server](phase_1.md#step-31-top-bar-sync-hitbox--host-lan-http-framelayout-server)
+### Step 3.1: Top-Bar `SYNC` Hitbox and host LAN HTTP Frame/Layout Server
+- **Phase**: [phase_1.md#step-31-top-bar-sync-hitbox-and-host-lan-http-framelayout-server](phase_1.md#step-31-top-bar-sync-hitbox-and-host-lan-http-framelayout-server)
 - **Completed**: `2026-11-30 20:40:00 PST`
 - **Status**: **VERIFIED PASS**
 
 #### 1. Verification Objective
 Confirm `render_dashboard.py` adds the `[SYNC]` (`force_refresh`) top-bar touch button cleanly across `PORTRAIT`, `LAND-R`, and `LAND-L` (`>= 24 px` font floor intact, `0` overlapping hitboxes), and confirm `http_frame_server.py` serves `/frame.png` (`?force=0|1` + battery query overrides) and `/layout.json` framebuffer hitboxes under the `< 60 ms` cached latency budget.
 
-#### 2. Quantitative Results & Logs
+#### 2. Quantitative Results and Logs
 - **Renderer + Hitbox Non-Overlap Self-Test (`render_dashboard.py --self-test`)**:
   - `72/72` logical <-> physical framebuffer `(0..1071, 0..1447)` round-trip assertions passed across `land_r`, `land_l`, and `portrait` (`3` carousel slides each).
   - Strict pairwise non-overlap assertion caught and resolved a `4 px` divider overlap between `carousel_prev` (`x1 = bx0 + 72`) and `carousel_next` (`x0 = bx0 + 68` -> adjusted to `bx0 + 74`).
@@ -47,15 +47,15 @@ Confirm `render_dashboard.py` adds the `[SYNC]` (`force_refresh`) top-bar touch 
 
 ---
 
-### Step 3.2: Autonomous On-Kindle Lua Cordless Touch & 5-Min Auto-Refresh Client (Mode 3B)
-- **Phase**: [phase_1.md#step-32-autonomous-on-kindle-lua-cordless-touch--5-min-auto-refresh-client-mode-3b](phase_1.md#step-32-autonomous-on-kindle-lua-cordless-touch--5-min-auto-refresh-client-mode-3b)
+### Step 3.2: Autonomous On-Kindle Lua Cordless Touch and 5-Min Auto-Refresh Client (Mode 3B)
+- **Phase**: [phase_1.md#step-32-autonomous-on-kindle-lua-cordless-touch-and-5-min-auto-refresh-client-mode-3b](phase_1.md#step-32-autonomous-on-kindle-lua-cordless-touch-and-5-min-auto-refresh-client-mode-3b)
 - **Completed**: `2026-12-01 18:21:06 PST`
 - **Status**: **VERIFIED PASS**
 
 #### 1. Verification Objective
 Confirm `wireless_client.lua` (`Lua 5.1.4`) runs locally on `PW3` with unbuffered PTY touch capture (`ev_pty_stream.sh` via `/usr/bin/script -q -f /dev/null`), defaults to `PORTRAIT` (`1072 x 1448`) and `300 s` (`5 min`) auto-pull over `wlan0`, enforces `bl_power=4`, and executes `1`-tap `[SYNC]` (`?force=1`), `< PREV`/`NEXT >`, `1/3`, `<> PORT`, and `RDR` actions against `host:8766`.
 
-#### 2. Quantitative Results & Logs
+#### 2. Quantitative Results and Logs
 - **KUAL Wireless Bundle + Crash-Safe Trap Verification (`deploy_kual.py --verify`)**:
   - Deployed `8` files (`/mnt/us/extensions/ai_dashboard/{config.xml,menu.json,wireless_endpoint.conf}` + `bin/{dashboard_ctl.sh,touch_stream.sh,ev_pty_stream.sh,wireless_client.lua,rtc_pull_loop.sh}`).
   - Eliminated `/proc` shell subshell forks in `dashboard_ctl.sh` via POSIX parameter expansion + `/usr/bin/pkill`, cutting `stop` Reader UI resume latency from `0.65 s` down to **`0.16 s`**.
@@ -80,15 +80,15 @@ Confirm `wireless_client.lua` (`Lua 5.1.4`) runs locally on `PW3` with unbuffere
 
 ---
 
-### Step 3.3: MAX77696 5-Min RTC Deep-Sleep Pull Loop & Power-Button Touch Window (Mode 3A)
-- **Phase**: [phase_1.md#step-33-max77696-5-min-rtc-deep-sleep-pull-loop--power-button-touch-window-mode-3a](phase_1.md#step-33-max77696-5-min-rtc-deep-sleep-pull-loop--power-button-touch-window-mode-3a)
+### Step 3.3: MAX77696 5-Min RTC Deep-Sleep Pull Loop and Power-Button Touch Window (Mode 3A)
+- **Phase**: [phase_1.md#step-33-max77696-5-min-rtc-deep-sleep-pull-loop-and-power-button-touch-window-mode-3a](phase_1.md#step-33-max77696-5-min-rtc-deep-sleep-pull-loop-and-power-button-touch-window-mode-3a)
 - **Completed**: `2026-12-01 18:21:06 PST`
 - **Status**: **VERIFIED PASS**
 
 #### 1. Verification Objective
 Confirm `rtc_pull_loop.sh` arms and clears `/sys/class/rtc/rtc1/wakealarm` (`max77696-rtc.1`, `300 s` default), pulls `PORTRAIT` PNGs over `wlan0` with `bl_power=4`, and branches into the `20 s` interactive `wireless_client.lua` touch window upon early power-button wake (`t_wake < t_target - 5`).
 
-#### 2. Quantitative Results & Logs
+#### 2. Quantitative Results and Logs
 - **MAX77696 `rtc1` & Early-Wake Verification (`verify_wireless_modes.py --check-rtc`)**:
   ```json
   {
@@ -104,15 +104,15 @@ Confirm `rtc_pull_loop.sh` arms and clears `/sys/class/rtc/rtc1/wakealarm` (`max
 
 ---
 
-### Step 3.4: Unplugged 2.4 GHz Wi-Fi Hardware Verification & Live Tap Sign-Off
-- **Phase**: [phase_1.md#step-34-unplugged-24-ghz-wi-fi-hardware-verification--live-tap-sign-off](phase_1.md#step-34-unplugged-24-ghz-wi-fi-hardware-verification--live-tap-sign-off)
+### Step 3.4: Unplugged 2.4 GHz Wi-Fi Hardware Verification and Live Tap Sign-Off
+- **Phase**: [phase_1.md#step-34-unplugged-24-ghz-wi-fi-hardware-verification-and-live-tap-sign-off](phase_1.md#step-34-unplugged-24-ghz-wi-fi-hardware-verification-and-live-tap-sign-off)
 - **Completed**: `2026-12-01 19:26:20 PST`
 - **Status**: **VERIFIED PASS**
 
 #### 1. Verification Objective
 Confirm physically unplugged `PW3` operation in `PORTRAIT` mode over `2.4 GHz` Wi-Fi: `KUAL` cordless launch, `1`-tap `[SYNC]` on-demand refresh (`?force=1`), page/carousel/orientation taps, `bl_power=4` zero LED glow, and unplugged `MAX77696` battery SoC/voltage/mA logging.
 
-#### 2. Quantitative Results & Logs
+#### 2. Quantitative Results and Logs
 - **Over-the-Air Diagnosis & Fix of `PEKI` `KUAL.sh` Launch Race**:
   - Upon first unplugged tap of `KUAL`, `/var/log/messages` (inspected over `wlan0` Wi-Fi SSH) revealed `PEKI`'s `/mnt/us/documents/KUAL.sh` lacked a trailing `&` on `nohup sh -c 'sleep 1; lipc-set-prop com.lab126.appmgrd start app://com.mobileread.ixtab.kindlelauncher'`, blocking `shell_integration.launcher`'s `savecontext` timeout and triggering an `appmgrd` rollback (`BookletStateTransitionWarn: from=0,to=4` / `NullPointerException`).
   - Patched `/mnt/us/documents/KUAL.sh` over Wi-Fi (`sleep 2; ... </dev/null >/dev/null 2>&1 &`), purged stale `/var/tmp/KUAL.cache`, persisted both in `deploy_kual.py`, and verified `KualBooklet` entered `state:3` (`RUNNING`) cleanly.

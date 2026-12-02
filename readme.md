@@ -1,75 +1,85 @@
 # hack_kindle
 
-Repurposing a 7th-generation **Amazon Kindle Paperwhite (`PW3` / `DP75SDI` / codename `Musashi`, 2015, serial `<REDACTED_SERIAL>`)** paired with **`host`** (`Ubuntu 26.04 LTS`) into a zero-glow **adaptive `XL-1` (`1072 x 1448` `PORTRAIT` & `1448 x 1072` `LAND-R`/`LAND-L`, `24–78 px` @ `300 PPI`) `projects_with_AI` e-ink workstation dashboard** — displaying live Antigravity token usage (`.gemini*` primary), rolling `5 h` + `24 h` quota counters, paginated project stage tracking, a tap-only `3`-card live carousel, and `/dev/input/event1` touchscreen controls (`[RDR]`, `[SYNC]`, `<> PORT`, `< PREV`/`NEXT >`, `< 1/3 >`) rendered via `FBInk` over both **wired USB `g_ether`** and **cordless `2.4 GHz` Wi-Fi + `MAX77696` RTC deep sleep**.
+Turn an old **Kindle Paperwhite 3 (`PW3`)** into a clean, wireless e-ink dashboard for your Linux computer.
 
-> **Quick Links:** **[Step-by-Step Setup Guide](blueprints/reproduction_guide.md)** · **[Project Conclusion (ASD-STE100)](blueprints/conclusion.md)** · **[Master Architecture](blueprints/overall.md)** · **[Engineering Diary](blueprints/diary.md)**
-
----
-
-## 1. Repository Structure
-
-The repository follows the standardized tripartite **Subproject-Driven Architecture** (`RULE-REPO-001`), separating architectural blueprints, hardware profiles/renders, and host/target software into mirrored subprojects (plus a gitignored full UTF-8 stock backup):
-
-```text
-hack_kindle/
-├── readme.md                                                   # Master guide, Mermaid roadmap & status dashboard
-├── .gitignore                                                  # Ignores .venv/, backups/, downloads/, *.bin & logs
-├── backups/                                                    # [Gitignored] Full UTF-8 stock PW3 snapshot (668.05 MiB)
-│   └── pw3_stock_5.13.7_2026-11-29/
-│       ├── BACKUP_MANIFEST.json                                # File/byte counts & SHA-256 verification manifest
-│       └── kindle_root/                                        # Exact 1:1 mirror of /media/$USER/Kindle (5.13.7)
-├── blueprints/                                                 # Architectural blueprints, guides & immutable diary
-│   ├── conclusion.md                                           # Concise final project summary in ASD-STE100
-│   ├── reproduction_guide.md                                   # Clean step-by-step setup & operation guide
-│   ├── overall.md                                              # Locked v1.3.0 adaptive XL-1 wired + wireless plan
-│   ├── diary.md                                                # Append-only daily engineering journal (RULE-DIARY-001)
-│   ├── research/                                               # Stage 0 baseline audit & capability survey
-│   │   ├── device_audit_and_jailbreak_process.md
-│   │   └── post_jailbreak_capabilities_and_examples.md
-│   ├── jailbreak_and_toolchain/                                # Stage 1 (Done): phase_1.md, summary.md & evidences
-│   ├── wired_ai_dashboard/                                     # Stage 2 (Done): phase_1.md, summary.md & evidences
-│   └── wireless_rtc_dashboard/                                 # Stage 3 (Done): phase_1.md, summary.md & evidences
-├── hw/                                                         # Hardware specs, USB/PMIC profile & verified renders
-│   ├── common/                                                 # Shared PW3 envelope, cyttsp4_mt range & MAX77696 profile
-│   └── subprojects/
-│       ├── jailbreak_and_toolchain/                            # Stage 1 1072x1448 smoke card
-│       ├── wired_ai_dashboard/                                 # Stage 2 verified portrait/landscape e-ink captures
-│       └── wireless_rtc_dashboard/                             # Stage 3 verified [SYNC] portrait/landscape renders
-└── sw/                                                         # Host Python dashboard engine & Kindle target scripts
-    ├── common/                                                 # Shared 300 PPI XL-1 Pillow kit & SSH/FBInk push helpers
-    └── subprojects/
-        ├── jailbreak_and_toolchain/                            # Staging & SSH/FBInk smoke-test verification scripts
-        ├── wired_ai_dashboard/                                 # Collectors, XL-1 renderer, KUAL app & evdev touch daemon
-        └── wireless_rtc_dashboard/                             # host HTTP PNG/hitbox server + PW3 Lua/RTC cordless suite
-```
+The screen shows your AI token usage, quota reset timer, Git project progress, and system health. The LED frontlight stays completely off (`0 mA`), and one tap on **`RDR`** returns the Kindle to normal e-book reading.
 
 ---
 
-## 2. Multi-Stage Project Roadmap
+## Start Here
+
+| Document | Purpose |
+| :--- | :--- |
+| **[Setup Guide](./blueprints/reproduction_guide.md)** | Follow the step-by-step instructions to jailbreak the Kindle and run the dashboard. |
+| **[Project Conclusion](./blueprints/conclusion.md)** | Read the short ASD-STE100 summary and measured hardware results. |
+| **[System Architecture](./blueprints/overall.md)** | See how the Linux computer renders pages and sends them to the Kindle. |
+| **[Engineering Diary](./blueprints/diary.md)** | Read the daily build log, hardware bugs, and fixes. |
+
+---
+
+## Preview
+
+| Cordless Portrait Mode (`1072 x 1448`) | Landscape Mode (`1448 x 1072`) |
+| :---: | :---: |
+| ![Portrait Dashboard](./hw/subprojects/wireless_rtc_dashboard/portrait_sync_verified.png) | ![Landscape Dashboard](./hw/subprojects/wired_ai_dashboard/xl1_land_r_verified.png) |
+
+---
+
+## How It Works
+
+- **Computer Renders the Screen:** Your Linux host collects local data and draws sharp `300 PPI` PNG images with Python and `Pillow`.
+- **Large, Readable Text:** Every label uses a `24 px` to `78 px` font so you can read the `6-inch` screen across your desk.
+- **Cordless Wi-Fi Mode:** The Kindle pulls a fresh `PORTRAIT` image over `2.4 GHz` Wi-Fi every `5 min`.
+- **Working Touch Buttons:** Tap **`SYNC`** for a live refresh or **`<> PORT`** to rotate. Tap **`< PREV`**, **`NEXT >`**, or **`RDR`** to turn pages or read books.
+- **Deep-Sleep Battery Mode:** An optional `RTC` alarm mode puts the Kindle to sleep between `5 min` updates. Press the power button to open a `20 s` touch window.
+- **Wired USB Mode:** You can also connect one Micro-USB cable for `45 s` automatic updates.
+
+---
+
+## Project Roadmap
 
 ```mermaid
 graph LR
     classDef done fill:#4C566A,stroke:#A3BE8C,stroke-width:2px,color:#ECEFF4;
 
-    S0["Stage 0: Audit, Backup & Research<br/>UTF-8 Clone (668 MiB) & Capability Map"]:::done -->
-    S1["Stage 1: Jailbreak & Core Toolchain<br/>WinterBreak, OTA Lock, g_ether SSH & FBInk"]:::done -->
-    S2["Stage 2: Wired USB Dashboard<br/>XL-1 Cockpit + evdev Touch Pager"]:::done -->
-    S3["Stage 3: Wireless 5m Portrait Hub<br/>Lua Touch Client + MAX77696 RTC"]:::done
+    S0["Stage 0: Backup and Audit"]:::done -->
+    S1["Stage 1: Jailbreak and SSH"]:::done -->
+    S2["Stage 2: Wired Dashboard"]:::done -->
+    S3["Stage 3: Wireless and Sleep"]:::done
 ```
 
-### Stage Breakdown & Status
+### Completed Stages
 
-| Stage | Subproject | Description | Status | Primary Reference |
+| Stage | Subproject | Description | Status | Docs |
 | :---: | :--- | :--- | :---: | :--- |
-| **Stage 0** | **`research` & `backups`** | Host USB audit (`<REDACTED_SERIAL>`), `,utf8` remount restoring all `108/140` CJK filenames, full `1:1` stock clone (`202` dirs, `908` files, `700,502,068 B` / `668.05 MiB`, `0` mismatches), live `145 MB` OTA catch, capability study, and locked `overall.md`. | <span style="color: #A3BE8C;">**Completed**</span> | [Plan](blueprints/overall.md) / [Audit](blueprints/research/device_audit_and_jailbreak_process.md) / [Capabilities](blueprints/research/post_jailbreak_capabilities_and_examples.md) |
-| **Stage 1** | **`jailbreak_and_toolchain`** | Purged `update.bin.tmp.partial`, executed `WinterBreak v2.1.0` (`KMC v2.6.0`), installed `PEKI` + `MRPI` + `USBNetwork 0.22.N`, locked `otaupd.bck`/`otav3.bck`, and verified wired `g_ether` (`192.168.15.244`) root SSH + `FBInk` `1072 x 1448` render. | <span style="color: #A3BE8C;">**Completed**</span> | [Phase 1](blueprints/jailbreak_and_toolchain/phase_1.md) / [Summary](blueprints/jailbreak_and_toolchain/summary.md) / [Evidence](blueprints/jailbreak_and_toolchain/backup_evidences.md) |
-| **Stage 2** | **`wired_ai_dashboard`** | Hardware-verified **`XL-1` `300 PPI` Swiss Cockpit** (`1448 x 1072` `LAND-R`/`LAND-L` & `1072 x 1448` `PORTRAIT`, `24–78 px` type, `bl_power=4` true-zero LED cut) over USB `g_ether`: `.gemini*` inode-dedup collectors, `45 s` live refresh, `2`-card/page `PG 1/4` tracker, tap-only `3`-card carousel, `0.17–0.23 s` `evtest --grab` touch controls, and crash-safe `KUAL` launcher. | <span style="color: #A3BE8C;">**Completed**</span> | [Phase 1](blueprints/wired_ai_dashboard/phase_1.md) / [Summary](blueprints/wired_ai_dashboard/summary.md) / [Evidence](blueprints/wired_ai_dashboard/backup_evidences.md) |
-| **Stage 3** | **`wireless_rtc_dashboard`** | Cordless **`PORTRAIT`-default** (`1072 x 1448`) operation with **`5 min` (`300 s`)** auto-refresh and a top-bar **`[SYNC]`** on-demand refresh button: `host` LAN HTTP PNG/hitbox server (`:8766`, `?force=1`), autonomous on-Kindle `Lua 5.1.4` Touch-Ready client (`Mode 3B`), and `MAX77696` `rtc1/wakealarm` deep-sleep loop (`Mode 3A` with `20 s` power-button wake touch window). | <span style="color: #A3BE8C;">**Completed**</span> | [Phase 1](blueprints/wireless_rtc_dashboard/phase_1.md) / [Summary](blueprints/wireless_rtc_dashboard/summary.md) / [Evidence](blueprints/wireless_rtc_dashboard/backup_evidences.md) |
+| **Stage 0** | `research` | Audited the Kindle hardware, backed up `908` stock files, and removed a queued update. | Completed | [Audit](./blueprints/research/device_audit_and_jailbreak_process.md) · [Capabilities](./blueprints/research/post_jailbreak_capabilities_and_examples.md) |
+| **Stage 1** | `jailbreak_and_toolchain` | Installed `WinterBreak`, `Hotfix`, `KUAL`, `USBNetwork`, and `FBInk`, and locked firmware `5.13.7`. | Completed | [Plan](./blueprints/jailbreak_and_toolchain/phase_1.md) · [Summary](./blueprints/jailbreak_and_toolchain/summary.md) · [Evidence](./blueprints/jailbreak_and_toolchain/backup_evidences.md) |
+| **Stage 2** | `wired_ai_dashboard` | Built the host data collectors, `300 PPI` renderer, touch hitboxes, and USB daemon. | Completed | [Plan](./blueprints/wired_ai_dashboard/phase_1.md) · [Summary](./blueprints/wired_ai_dashboard/summary.md) · [Evidence](./blueprints/wired_ai_dashboard/backup_evidences.md) |
+| **Stage 3** | `wireless_rtc_dashboard` | Built the `:8766` HTTP server, the `SYNC` button, the `Lua` Wi-Fi client, and `RTC` sleep. | Completed | [Plan](./blueprints/wireless_rtc_dashboard/phase_1.md) · [Summary](./blueprints/wireless_rtc_dashboard/summary.md) · [Evidence](./blueprints/wireless_rtc_dashboard/backup_evidences.md) |
 
 ---
 
-## 3. Core Workflow Highlights
+## Repository Structure
 
-1. **Direct Reproduction Guide & ASD-STE100 Conclusion:** Readers looking to build this setup from scratch should follow [reproduction_guide.md](blueprints/reproduction_guide.md); final hardware metrics and system behavior are summarized in ASD-STE100 in [conclusion.md](blueprints/conclusion.md).
-2. **Verified Full UTF-8 Stock Backup & Permanent OTA Lock:** Every directory (`202`) and file (`908`, `668.05 MiB`) from `/media/$USER/Kindle` is mirrored cleanly inside gitignored `backups/pw3_stock_5.13.7_2026-11-29/` (`0` SHA-256 mismatches), while `renameotabin` locks `Kindle 5.13.7`.
-3. **Chronological Narrative:** All real-world hardware discoveries, bugs, reroutes, and over-the-air fixes are preserved immutably in [diary.md](blueprints/diary.md).
+```text
+hack_kindle/
+├── readme.md                          # Project overview and quick links
+├── blueprints/                        # Setup guide, architecture plans, and build logs
+│   ├── reproduction_guide.md          # Step-by-step setup and usage instructions
+│   ├── conclusion.md                  # Final project summary (ASD-STE100)
+│   ├── overall.md                     # System architecture plan
+│   ├── diary.md                       # Chronological engineering journal
+│   ├── research/                      # Stage 0 hardware audit and capability notes
+│   ├── jailbreak_and_toolchain/       # Stage 1 plan, summary, and test logs
+│   ├── wired_ai_dashboard/            # Stage 2 plan, summary, and test logs
+│   └── wireless_rtc_dashboard/        # Stage 3 plan, summary, and test logs
+├── hw/                                # Hardware profile and verified screen renders
+│   ├── common/pw3_hardware_profile.json
+│   └── subprojects/                   # Sample PNG renders for Stages 1 to 3
+└── sw/                                # Python host software and Kindle scripts
+    ├── common/                        # Shared Pillow drawing kit and SSH helper
+    └── subprojects/
+        ├── jailbreak_and_toolchain/   # Payload staging and SSH smoke test
+        ├── wired_ai_dashboard/        # Collectors, renderer, KUAL app, and USB daemon
+        └── wireless_rtc_dashboard/    # LAN HTTP server and wireless test runner
+```

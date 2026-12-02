@@ -1,18 +1,18 @@
-# <span style="color: #88C0D0;">**Stage 1 Summary: Kindle PW3 Jailbreak, OTA Lock & USB RNDIS Toolchain**</span>
+# Stage 1 Summary: Kindle PW3 Jailbreak, OTA Lock and USB RNDIS Toolchain
 
-### <span style="color: #81A1C1;">**Filename:** `summary.md`</span>
+### **Filename:** `summary.md`
 
-| <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
+| **Field** | **Details** |
 | :--- | :--- |
-| <span style="color: #EBCB8B;">**Subproject**</span> | `jailbreak_and_toolchain` (`Stage 1`) |
-| <span style="color: #EBCB8B;">**Completed**</span> | `2026-11-29 19:24:09 PST` |
-| <span style="color: #EBCB8B;">**Parent Plan / Phase**</span> | [overall.md](../overall.md) / [phase_1.md](phase_1.md) |
-| <span style="color: #EBCB8B;">**Evidence Archive**</span> | [backup_evidences.md](backup_evidences.md) |
-| <span style="color: #EBCB8B;">**Status**</span> | <span style="color: #A3BE8C;">**Completed & Verified (`4/4` Steps PASSED)**</span> |
+| **Subproject** | `jailbreak_and_toolchain` (`Stage 1`) |
+| **Completed** | `2026-11-29 19:24:09 PST` |
+| **Parent Plan / Phase** | [overall.md](../overall.md) / [phase_1.md](phase_1.md) |
+| **Evidence Archive** | [backup_evidences.md](backup_evidences.md) |
+| **Status** | **Completed & Verified (`4/4` Steps PASSED)** |
 
 ---
 
-## <span style="color: #88C0D0;">**1. Verified Hardware & Network Reference**</span>
+## 1. Verified Hardware and Network Reference
 
 | Parameter | Verified Value (`2026-11-29`) | Notes / Source |
 | :--- | :--- | :--- |
@@ -25,7 +25,7 @@
 
 ---
 
-## <span style="color: #88C0D0;">**2. Mandatory Operational SOPs for Stage 2+**</span>
+## 2. Mandatory Operational SOPs for Stage 2+
 
 1. **Exiting USB Mass Storage Mode on Linux:** `umount` alone leaves `volumd` showing USB Drive Mode; always run `sync && sudo umount /media/$USER/Kindle && sudo eject /dev/sda` before unplugging.
 2. **Toggling `USBNetwork` vs. USB Mass Storage:** Always unplug the Micro-USB cable before toggling `* Toggle USBNetwork *` in `KUAL` (or running `;un`), then reconnect once switched.

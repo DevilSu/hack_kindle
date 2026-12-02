@@ -1,18 +1,18 @@
-# <span style="color: #88C0D0;">**Stage 3 Summary: Cordless Portrait Wi-Fi Dashboard, On-Demand [SYNC] & MAX77696 RTC**</span>
+# Stage 3 Summary: Cordless Portrait Wi-Fi Dashboard, On-Demand `SYNC` and MAX77696 RTC
 
-### <span style="color: #81A1C1;">**Filename:** `summary.md`</span>
+### **Filename:** `summary.md`
 
-| <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
+| **Field** | **Details** |
 | :--- | :--- |
-| <span style="color: #EBCB8B;">**Subproject**</span> | `wireless_rtc_dashboard` (`Stage 3`) |
-| <span style="color: #EBCB8B;">**Completed**</span> | `2026-12-01 19:26:20 PST` |
-| <span style="color: #EBCB8B;">**Parent Plan / Phase**</span> | [overall.md](../overall.md) / [phase_1.md](phase_1.md) |
-| <span style="color: #EBCB8B;">**Evidence Archive**</span> | [backup_evidences.md](backup_evidences.md) |
-| <span style="color: #EBCB8B;">**Status**</span> | <span style="color: #A3BE8C;">**Completed & Verified (`4/4` Steps PASSED)**</span> |
+| **Subproject** | `wireless_rtc_dashboard` (`Stage 3`) |
+| **Completed** | `2026-12-01 19:26:20 PST` |
+| **Parent Plan / Phase** | [overall.md](../overall.md) / [phase_1.md](phase_1.md) |
+| **Evidence Archive** | [backup_evidences.md](backup_evidences.md) |
+| **Status** | **Completed & Verified (`4/4` Steps PASSED)** |
 
 ---
 
-## <span style="color: #88C0D0;">**1. Verified Architecture & Performance Benchmarks**</span>
+## 1. Verified Architecture and Performance Benchmarks
 
 | Subsystem / Metric | Verified Result (`2026-12-01`) | Implementation Module |
 | :--- | :--- | :--- |
@@ -25,7 +25,7 @@
 
 ---
 
-## <span style="color: #88C0D0;">**2. Cordless Touchscreen Controls & KUAL Profiles**</span>
+## 2. Cordless Touchscreen Controls and KUAL Profiles
 
 | On-Screen Button / KUAL Entry | Location | Verified Cordless Behavior |
 | :--- | :--- | :--- |

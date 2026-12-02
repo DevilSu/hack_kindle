@@ -1,18 +1,18 @@
-# <span style="color: #88C0D0;">**Stage 2 Summary: Wired USB AI Workstation Dashboard & Touch Cockpit**</span>
+# Stage 2 Summary: Wired USB AI Workstation Dashboard and Touch Cockpit
 
-### <span style="color: #81A1C1;">**Filename:** `summary.md`</span>
+### **Filename:** `summary.md`
 
-| <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
+| **Field** | **Details** |
 | :--- | :--- |
-| <span style="color: #EBCB8B;">**Subproject**</span> | `wired_ai_dashboard` (`Stage 2`) |
-| <span style="color: #EBCB8B;">**Completed**</span> | `2026-11-30 19:00:22 PST` |
-| <span style="color: #EBCB8B;">**Parent Plan / Phase**</span> | [overall.md](../overall.md) / [phase_1.md](phase_1.md) |
-| <span style="color: #EBCB8B;">**Evidence Archive**</span> | [backup_evidences.md](backup_evidences.md) |
-| <span style="color: #EBCB8B;">**Status**</span> | <span style="color: #A3BE8C;">**Completed & Verified (`5/5` Steps PASSED)**</span> |
+| **Subproject** | `wired_ai_dashboard` (`Stage 2`) |
+| **Completed** | `2026-11-30 19:00:22 PST` |
+| **Parent Plan / Phase** | [overall.md](../overall.md) / [phase_1.md](phase_1.md) |
+| **Evidence Archive** | [backup_evidences.md](backup_evidences.md) |
+| **Status** | **Completed & Verified (`5/5` Steps PASSED)** |
 
 ---
 
-## <span style="color: #88C0D0;">**1. Verified Architecture & Performance Benchmarks**</span>
+## 1. Verified Architecture and Performance Benchmarks
 
 | Subsystem / Metric | Verified Result (`2026-11-30`) | Implementation Module |
 | :--- | :--- | :--- |
@@ -26,7 +26,7 @@
 
 ---
 
-## <span style="color: #88C0D0;">**2. Interactive Touchscreen Controls & KUAL SOPs**</span>
+## 2. Interactive Touchscreen Controls and KUAL SOPs
 
 | On-Screen Button / KUAL Entry | Location | Verified Behavior |
 | :--- | :--- | :--- |

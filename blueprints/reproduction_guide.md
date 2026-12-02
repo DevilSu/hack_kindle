@@ -22,7 +22,7 @@ cd hack_kindle
 
 ---
 
-## 2. Step 1 — Pre-Jailbreak UTF-8 Backup & Queued OTA Removal
+## 2. Step 1 — Pre-Jailbreak UTF-8 Backup and Queued OTA Removal
 
 1. Put the Kindle in **Airplane Mode** first so it cannot finish downloading a firmware update.
 2. Plug the Kindle into your Linux host over Micro-USB so it mounts as USB Mass Storage (`/media/$USER/Kindle`).
@@ -39,7 +39,7 @@ cd hack_kindle
 
 ---
 
-## 3. Step 2 — Jailbreak, Hotfix, OTA Lock, KUAL & USBNetwork
+## 3. Step 2 — Jailbreak, Hotfix, OTA Lock, KUAL and USBNetwork
 
 ### 3.1 Download Upstream Jailbreak Archives into `downloads/`
 Download these official upstream releases into `hack_kindle/downloads/` (gitignored):
@@ -49,7 +49,7 @@ Download these official upstream releases into `hack_kindle/downloads/` (gitigno
 - **`kindle-usbnetwork`** (`Update_usbnetwork_*_khw.bin`, containing `SSH` + `FBInk` + `evtest`)
 - **`renameotabin`** (`renameotabin.zip`, KUAL extension that disables `otaupd` / `otav3`)
 
-### 3.2 Stage Payloads & Execute On-Device Jailbreak
+### 3.2 Stage Payloads and Execute On-Device Jailbreak
 1. With the Kindle mounted at `/media/$USER/Kindle`, stage the `WinterBreak` files:
    ```bash
    python3 sw/subprojects/jailbreak_and_toolchain/stage_payloads.py --stage winterbreak
@@ -63,7 +63,7 @@ Download these official upstream releases into `hack_kindle/downloads/` (gitigno
 5. Eject USB, open **`KUAL`** once so `PEKI` registers `KUALBooklet.jar`, then type **`;log mrpi`** into the Kindle top search bar and press **Enter**. Wait for `MRPI` to install `USBNetwork` and reboot/return to Home.
 6. Lock your firmware version permanently: open **`KUAL` -> `Rename OTA binaries` -> `Rename`**.
 
-### 3.3 Enable Root SSH (USB RNDIS & LAN Wi-Fi)
+### 3.3 Enable Root SSH (USB RNDIS and LAN Wi-Fi)
 1. Generate a dedicated SSH keypair on the host:
    ```bash
    mkdir -p downloads/ssh
@@ -93,7 +93,7 @@ Download these official upstream releases into `hack_kindle/downloads/` (gitigno
 
 ---
 
-## 4. Step 3 — Configure Collectors & Deploy the Dashboard Extension
+## 4. Step 3 — Configure Collectors and Deploy the Dashboard Extension
 
 1. Review [dashboard_config.json](../sw/subprojects/wired_ai_dashboard/dashboard_config.json) (workspace repository allowlist, quota window caps, `45 s` wired refresh) and [wireless_config.json](../sw/subprojects/wireless_rtc_dashboard/wireless_config.json) (`http_port: 8766`, `default_wireless_orientation: "portrait"`, `refresh_interval_sec: 300`).
 2. Run the host collector and `300 PPI` renderer self-tests:
@@ -131,7 +131,7 @@ Download these official upstream releases into `hack_kindle/downloads/` (gitigno
 
 ---
 
-## 6. On-Screen Controls & Emergency Recovery
+## 6. On-Screen Controls and Emergency Recovery
 
 | Control / File | Action |
 | :--- | :--- |

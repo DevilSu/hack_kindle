@@ -1,8 +1,8 @@
-# <span style="color: #88C0D0;">**Kindle Paperwhite 3 Baseline Audit & Software Jailbreak Process**</span>
+# Kindle Paperwhite 3 Baseline Audit and Software Jailbreak Process
 
-### <span style="color: #81A1C1;">**Filename:** `device_audit_and_jailbreak_process.md`</span>
+### **Filename:** `device_audit_and_jailbreak_process.md`
 
-| <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
+| **Field** | **Details** |
 | :--- | :--- |
 | **Author** | hack_kindle |
 | **Created** | 2026-11-29 PST |
@@ -13,16 +13,16 @@
 
 ---
 
-## <span style="color: #88C0D0;">**Table of Contents**</span>
-- [<span style="color: #88C0D0;">**1. Verified Hardware & SoC Profile**</span>](#1-verified-hardware--soc-profile)
-- [<span style="color: #88C0D0;">**2. Host USB Detection & Sandboxed Mount Procedure**</span>](#2-host-usb-detection--sandboxed-mount-procedure)
-- [<span style="color: #88C0D0;">**3. Baseline Filesystem & OTA Risk Audit**</span>](#3-baseline-filesystem--ota-risk-audit)
-- [<span style="color: #88C0D0;">**4. Jailbreak Selection & End-to-End Execution Process**</span>](#4-jailbreak-selection--end-to-end-execution-process)
-- [<span style="color: #88C0D0;">**5. Cross-References**</span>](#5-cross-references)
+## Table of Contents
+- [**1. Verified Hardware and SoC Profile**](#1-verified-hardware-and-soc-profile)
+- [**2. Host USB Detection and Sandboxed Mount Procedure**](#2-host-usb-detection-and-sandboxed-mount-procedure)
+- [**3. Baseline Filesystem and OTA Risk Audit**](#3-baseline-filesystem-and-ota-risk-audit)
+- [**4. Jailbreak Selection and End-to-End Execution Process**](#4-jailbreak-selection-and-end-to-end-execution-process)
+- [**5. Cross-References**](#5-cross-references)
 
 ---
 
-## <span style="color: #88C0D0;">**1. Verified Hardware & SoC Profile**</span>
+## 1. Verified Hardware and SoC Profile
 
 Connecting the Kindle to `host` on `2026-11-29` and inspecting USB/udev attributes confirmed the exact platform identity (`<REDACTED_SERIAL>` serial prefix = 7th-generation **Kindle Paperwhite 3**, Wi-Fi, `4 GB` eMMC):
 
@@ -40,9 +40,9 @@ Connecting the Kindle to `host` on `2026-11-29` and inspecting USB/udev attribut
 
 ---
 
-## <span style="color: #88C0D0;">**2. Host USB Detection & Sandboxed Mount Procedure**</span>
+## 2. Host USB Detection and Sandboxed Mount Procedure
 
-### <span style="color: #81A1C1;">2.1 Observed USB & Block Device State on `host`</span>
+### 2.1 Observed USB and Block Device State on `host`
 
 ```text
 lsusb:
@@ -59,7 +59,7 @@ udisksctl info -b /dev/sda1:
   IdType: vfat (FAT32) | IdLabel: Kindle | IdUUID: 386D-51DA | Size: 3269451776 B
 ```
 
-### <span style="color: #81A1C1;">2.2 Why `udisksctl` Stalled & Standard Mount SOP</span>
+### 2.2 Why `udisksctl` Stalled and Standard Mount SOP
 
 1. **Root Cause of `udisksctl` Hang:** `loginctl list-sessions` on `host` showed local `seat0` sitting on `gdm-greeter-2` (no active physical desktop login), while the agent execution environment sets `no_new_privs` (blocking `sudo` and interactive Polkit authentication). As a result, `udisksctl mount -b /dev/sda1` stalled waiting on a Polkit prompt.
 2. **Host-to-Agent Mount Propagation:** `/proc/self/mountinfo` confirms `/` is mounted with `master:1` propagation, so mounts executed in the host shell appear immediately inside the agent environment.
@@ -75,11 +75,11 @@ sync && sudo umount /media/$USER/Kindle
 
 ---
 
-## <span style="color: #88C0D0;">**3. Baseline Filesystem & OTA Risk Audit**</span>
+## 3. Baseline Filesystem and OTA Risk Audit
 
 All inspections on `2026-11-29` were strictly **read-only**. Zero files were modified on `/media/$USER/Kindle`.
 
-### <span style="color: #81A1C1;">3.1 Storage & Directory Snapshot</span>
+### 3.1 Storage and Directory Snapshot
 
 * **`df -h /media/$USER/Kindle`:** `3.1G` size, `675M` used (`22%`), `2.4G` available.
 * **Firmware File (`/media/$USER/Kindle/system/version.txt`):** `Kindle 5.13.7 (376300 075)`.
@@ -89,7 +89,7 @@ All inspections on `2026-11-29` were strictly **read-only**. Zero files were mod
 * **User Content (`documents/`):** Contains user-loaded `.txt`, `.mobi`, `.pdf`, `.kfx` books and `.sdr` reading position folders (plus macOS `._*` AppleDouble metadata files). **Must be backed up to `host` before modifying the device.**
 * **Homebrew / Jailbreak Artifacts:** **None present.** No `mkk/`, `rp/`, `mrpackages/`, `extensions/`, `KUAL`, or `usbnet/` directories exist yet.
 
-### <span style="color: #81A1C1;">3.2 Critical Finding: Live Partial OTA Firmware Download</span>
+### 3.2 Critical Finding: Live Partial OTA Firmware Download
 
 > [!WARNING]
 > **Active OTA Update Threat (`update.bin.tmp.partial`)**
@@ -102,9 +102,9 @@ All inspections on `2026-11-29` were strictly **read-only**. Zero files were mod
 
 ---
 
-## <span style="color: #88C0D0;">**4. Jailbreak Selection & End-to-End Execution Process**</span>
+## 4. Jailbreak Selection and End-to-End Execution Process
 
-### <span style="color: #81A1C1;">4.1 Exploit Compatibility on Firmware `5.13.7`</span>
+### 4.1 Exploit Compatibility on Firmware `5.13.7`
 
 | Exploit Method | Supported Firmware Range | Account Requirement | Fit for This `PW3` (`5.13.7`) |
 | :--- | :--- | :--- | :--- |
@@ -112,7 +112,7 @@ All inspections on `2026-11-29` were strictly **read-only**. Zero files were mod
 | **`WatchThis`** | `5.12.2.2`, `5.13.4 – 5.14.2` | Works unregistered via retail demo mode | **Verified Fallback** — Use only if Amazon account registration is inactive or deregistered |
 | **`LanguageBreak`** | `5.14.3 – 5.16.2.1.1` | Unregistered pseudo-demo language picker | **Not Applicable** — `5.13.7` is below its minimum target version |
 
-### <span style="color: #81A1C1;">4.2 End-to-End Stage 1 Process Flow</span>
+### 4.2 End-to-End Stage 1 Process Flow
 
 ```mermaid
 flowchart LR
@@ -124,7 +124,7 @@ flowchart LR
     LOCK --> TOOL["7. Install USBNetwork<br/>+ FBInk via MRPI<br/>Verify Root SSH"]
 ```
 
-### <span style="color: #81A1C1;">4.3 Post-Jailbreak Core Toolchain Roles</span>
+### 4.3 Post-Jailbreak Core Toolchain Roles
 
 1. **`Hotfix` (`Update_jailbreak_hotfix_*.bin`):** Re-establishes developer keys (`MKK`) and bridge hooks across reboots and software restarts so the jailbreak never vanishes on power cycle.
 2. **`MRPI` (MobileRead Package Installer) + `KUAL` (Kindle Unified Application Launcher):** `MRPI` (`extensions/MRInstaller` + `mrpackages/`) installs signed `.bin` packages via `;log mrpi` in the Kindle search bar; `KUAL` adds a launcher booklet in the library to toggle extensions cleanly.
@@ -134,7 +134,7 @@ flowchart LR
 
 ---
 
-## <span style="color: #88C0D0;">**5. Cross-References**</span>
+## 5. Cross-References
 
 * **Repository Dashboard:** [readme.md](../../readme.md)
 * **Immutable Project Diary:** [diary.md](../diary.md)
