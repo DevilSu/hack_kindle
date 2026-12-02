@@ -4,7 +4,7 @@
 
 | <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
 | :--- | :--- |
-| <span style="color: #EBCB8B;">**Author**</span> | devilsu |
+| <span style="color: #EBCB8B;">**Author**</span> | hack_kindle |
 | <span style="color: #EBCB8B;">**Created**</span> | 2026-11-29 17:12 PST |
 | <span style="color: #EBCB8B;">**Modified**</span> | 2026-11-29 19:24 PST |
 | <span style="color: #EBCB8B;">**Version**</span> | v1.0.0 |
@@ -47,11 +47,11 @@
 
 ### <span style="color: #81A1C1;">**1.2 ELI5 (Explain Like I'm 5)**</span>
 
-> <span style="color: #B48EAD;">**ELI5:**</span> Right now your Kindle Paperwhite is like a locked appliance waiting to install a software update (`update.bin.tmp.partial`) that could shut the door on customization. Since we already made a complete, verified safety clone of every book and system file onto `gs65`, our first job is to throw away that pending update file and slide a tiny local menu (`WinterBreak`) onto the Kindle over USB.
+> <span style="color: #B48EAD;">**ELI5:**</span> Right now your Kindle Paperwhite is like a locked appliance waiting to install a software update (`update.bin.tmp.partial`) that could shut the door on customization. Since we already made a complete, verified safety clone of every book and system file onto `host`, our first job is to throw away that pending update file and slide a tiny local menu (`WinterBreak`) onto the Kindle over USB.
 >
 > <br>
 >
-> Once you tap the Store icon and unlock the device, we lock the firmware permanently against unwanted updates (`renameotabin`), turn the USB cable into a private Ethernet network (`USBNetwork` at `192.168.15.244`), and draw a sharp test picture directly onto the `300 PPI` e-ink screen (`FBInk`) from `gs65`—proving the hardware pipeline works cleanly before building the Stage 2 `projects_with_AI` dashboard.
+> Once you tap the Store icon and unlock the device, we lock the firmware permanently against unwanted updates (`renameotabin`), turn the USB cable into a private Ethernet network (`USBNetwork` at `192.168.15.244`), and draw a sharp test picture directly onto the `300 PPI` e-ink screen (`FBInk`) from `host`—proving the hardware pipeline works cleanly before building the Stage 2 `projects_with_AI` dashboard.
 
 ### <span style="color: #81A1C1;">**1.3 Sources**</span>
 
@@ -66,7 +66,7 @@
 
 ```text
 +------------------------------------------------------------------------------+
-|              LAYER 1: HOST STAGING & SAFETY CHECKS (gs65)                    |
+|              LAYER 1: HOST STAGING & SAFETY CHECKS (host)                    |
 |  [hw/common/pw3_hardware_profile.json]   (1072x1448, 300 PPI, 192.168.15.244)|
 |  [sw/subprojects/jailbreak_and_toolchain/stage_payloads.py]                  |
 |    - Assert backup manifest intact (202 dirs / 908 files / 0 mismatches)     |
@@ -86,8 +86,8 @@
                                        |  USB Mode -> USBNetwork (g_ether)
                                        v
 +------------------------------------------------------------------------------+
-|        LAYER 3: WIRED USB-ETHERNET & FBINK VERIFICATION GATE (gs65)          |
-|  Host gs65 (192.168.15.201/24)  <=== RNDIS/CDC ===>  PW3 (192.168.15.244)    |
+|        LAYER 3: WIRED USB-ETHERNET & FBINK VERIFICATION GATE (host)          |
+|  Host host (192.168.15.201/24)  <=== RNDIS/CDC ===>  PW3 (192.168.15.244)    |
 |  [sw/subprojects/jailbreak_and_toolchain/verify_usb_ssh_fbink.py]            |
 |    - Check root SSH reachability + firmware version (5.13.7)                 |
 |    - Probe fbink JSON geometry (1072 x 1448) + render full-flash test card   |
@@ -102,8 +102,8 @@
 
 | <span style="color: #EBCB8B;">**Component**</span> | <span style="color: #EBCB8B;">**Version / Identifier**</span> | <span style="color: #EBCB8B;">**Source**</span> | <span style="color: #EBCB8B;">**Role in Stage 1**</span> |
 | :--- | :--- | :--- | :--- |
-| <span style="color: #EBCB8B;">**Target Device & FW**</span> | `PW3` (`DP75SDI`, `G090G1**********`) / `Kindle 5.13.7` | Verified local unit | Execution target (`1072 x 1448` Carta, `512 MB` RAM) |
-| <span style="color: #EBCB8B;">**Host Workstation**</span> | `gs65` (`Ubuntu 26.04 LTS`, `Python 3.14.4`) | Host environment | USB `,utf8` mount, checksum staging, `g_ether` host IP, SSH/SCP driver |
+| <span style="color: #EBCB8B;">**Target Device & FW**</span> | `PW3` (`DP75SDI`, `<REDACTED_SERIAL>`) / `Kindle 5.13.7` | Verified local unit | Execution target (`1072 x 1448` Carta, `512 MB` RAM) |
+| <span style="color: #EBCB8B;">**Host Workstation**</span> | `host` (`Ubuntu 26.04 LTS`, `Python 3.14.4`) | Host environment | USB `,utf8` mount, checksum staging, `g_ether` host IP, SSH/SCP driver |
 | <span style="color: #EBCB8B;">**Stock UTF-8 Backup**</span> | `backups/pw3_stock_5.13.7_2026-11-29/` | Completed Stage 0 | Pre-flight safety archive (`202` dirs, `908` files, `700,502,068 B`) |
 | <span style="color: #EBCB8B;">**`WinterBreak` (`Mesquito`)**</span> | Latest release compatible with `< 5.18.1` | User download -> `downloads/` | Primary store-cache jailbreak exploit (`WatchThis` kept as fallback) |
 | <span style="color: #EBCB8B;">**`Hotfix` + `MRPI` + `KUAL`**</span> | Universal `Update_jailbreak_hotfix` + `KUAL-v2.7` + `MRPI` | Community mod packages | Persistent MKK keys, package installer (`;log mrpi`), and launcher |
@@ -142,7 +142,7 @@
 
 <span style="color: #EBCB8B;">**Phase D - USBNetwork SSH & FBInk Smoke Test (Step 1.4)**</span>
 
-* Enable `USBNetwork` (via `KUAL` toggle and `usbnet` SSH key/config), plug into `gs65`, assign `192.168.15.201/24` on the host `usb0` / `enx*` gadget interface, and execute `verify_usb_ssh_fbink.py` to confirm root shell access and crisp `1072 x 1448` `FBInk` output.
+* Enable `USBNetwork` (via `KUAL` toggle and `usbnet` SSH key/config), plug into `host`, assign `192.168.15.201/24` on the host `usb0` / `enx*` gadget interface, and execute `verify_usb_ssh_fbink.py` to confirm root shell access and crisp `1072 x 1448` `FBInk` output.
 
 ---
 
@@ -152,7 +152,7 @@
 
 1. <span style="color: #EBCB8B;">**Implementation Scope**</span>:
    * Author `hw/common/pw3_hardware_profile.json` and `sw/subprojects/jailbreak_and_toolchain/stage_payloads.py`.
-   * Download official `WinterBreak`, `Hotfix`, `MRPI`, `KUAL` (coplate/booklet variant), `renameotabin`, `USBNetwork`, and `FBInk` archives into gitignored `downloads/` and extract on `gs65`.
+   * Download official `WinterBreak`, `Hotfix`, `MRPI`, `KUAL` (coplate/booklet variant), `renameotabin`, `USBNetwork`, and `FBInk` archives into gitignored `downloads/` and extract on `host`.
    * Verify `update.bin.tmp.partial` SHA-256 matches `backups/pw3_stock_5.13.7_2026-11-29/BACKUP_MANIFEST.json`, delete `update.bin.tmp.partial` from the mounted Kindle, and stage all extracted payloads (preserving `.active_content_sandbox` hidden files) onto the Kindle root.
 
 2. <span style="color: #EBCB8B;">**Verification Specification**</span>:
@@ -209,11 +209,11 @@
 ### <span style="color: #81A1C1;">**Step 1.4: USBNetwork (g_ether) Root SSH & FBInk 1072x1448 Framebuffer Smoke Test**</span>
 
 1. <span style="color: #EBCB8B;">**Implementation Scope**</span>:
-   * Install `gs65` SSH public key into `/mnt/us/usbnet/etc/authorized_keys`, toggle `USBNetwork` ON via `KUAL`, configure `gs65` host RNDIS interface to `192.168.15.201/24`, and author `sw/subprojects/jailbreak_and_toolchain/verify_usb_ssh_fbink.py`.
+   * Install `host` SSH public key into `/mnt/us/usbnet/etc/authorized_keys`, toggle `USBNetwork` ON via `KUAL`, configure Linux host RNDIS interface to `192.168.15.201/24`, and author `sw/subprojects/jailbreak_and_toolchain/verify_usb_ssh_fbink.py`.
    * Execute non-destructive SSH telemetry probe (`uname -a`, `free -m`, `/etc/prettyversion.txt`, `fbink -e`) and render a full-flash (`-c -f`) Stage 1 smoke-test banner to the `PW3` display.
 
 2. <span style="color: #EBCB8B;">**Verification Specification**</span>:
-   * <span style="color: #EBCB8B;">**SUT (System Under Test)**</span>: `USBNetwork` (`g_ether` + `dropbear`) and `FBInk` on `PW3` driven by `verify_usb_ssh_fbink.py` on `gs65`.
+   * <span style="color: #EBCB8B;">**SUT (System Under Test)**</span>: `USBNetwork` (`g_ether` + `dropbear`) and `FBInk` on `PW3` driven by `verify_usb_ssh_fbink.py` on `host`.
    * <span style="color: #EBCB8B;">**Testbench & Runner**</span>: `python3 sw/subprojects/jailbreak_and_toolchain/verify_usb_ssh_fbink.py`
    * <span style="color: #EBCB8B;">**Input Stimulus**</span>: Target IP `192.168.15.244`, SSH probe commands, and a `1072 x 1448` test banner command.
    * <span style="color: #EBCB8B;">**Monitored Outputs**</span>: RTT ping latency, SSH exit code `0`, `fbink -e` reported width `1072` x height `1448`, `Kindle 5.13.7` string, and `fbink -c -f` return code `0`.
@@ -259,7 +259,7 @@
 
 ### <span style="color: #81A1C1;">**8.2 Extra Additions & Enhancements**</span>
 
-* <span style="color: #EBCB8B;">**Persistent `Kindle-Direct` Host Profile:**</span> Configured NetworkManager profile `Kindle-Direct` on `enp0s20f0u4i1` (`192.168.15.201/24`, `ipv4.never-default yes`) so Wi-Fi routing on `gs65` stays untouched.
+* <span style="color: #EBCB8B;">**Persistent `Kindle-Direct` Host Profile:**</span> Configured NetworkManager profile `Kindle-Direct` on `enp0s20f0u4i1` (`192.168.15.201/24`, `ipv4.never-default yes`) so Wi-Fi routing on `host` stays untouched.
 * <span style="color: #EBCB8B;">**Zero-Prompt SSH Key Bootstrap & 16-Level Ramp Card:**</span> Added automated `SSH_ASKPASS_REQUIRE=force` pubkey installation into `/mnt/us/usbnet/etc/authorized_keys` and rendered a 16-level grayscale ramp calibration card visually verified at `1072 x 1448`.
 
 ### <span style="color: #81A1C1;">**8.3 Impact on Next Steps (`wired_ai_dashboard`)**</span>

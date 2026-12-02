@@ -201,6 +201,8 @@ class WiredDashboardDaemon:
             tot_pages = self.state.total_repo_pages(repo_cnt)
             if action_id == "reader_exit":
                 return "exit_reader"
+            if action_id == "force_refresh":
+                return "force_sync_gc16"
             if action_id == "side_flip":
                 self.state.orientation = ORIENT_CYCLE[self.state.orientation]
                 self.state.repo_page = 0
@@ -328,7 +330,10 @@ class WiredDashboardDaemon:
                         exited_to_reader = True
                         print("[dashboard] RDR tapped -> resuming Kindle Reader UI", flush=True)
                         break
-                    if outcome == "redraw_gc16":
+                    if outcome == "force_sync_gc16":
+                        self.refresh_snapshot()
+                        self.render_and_push(force_gc16=True, reason="force_refresh")
+                    elif outcome == "redraw_gc16":
                         self.k.run_text(
                             f"'{REMOTE_EXT_DIR}/bin/dashboard_ctl.sh' orient '{self.state.orientation}'"
                         )
@@ -401,7 +406,8 @@ def run_verify_loop() -> int:
     assert emitted == [(xfb, yfb), (xfb, yfb)], f"MT-B persistence failed: {emitted}"
     assert reg.hit_test_fb(*emitted[0], "land_r") == "repo_next"
 
-    # Verify action transitions across repo_next, carousel_next, side_flip, reader_exit
+    # Verify action transitions across force_refresh, repo_next, carousel_next, side_flip, reader_exit
+    assert daemon.apply_action("force_refresh") == "force_sync_gc16"
     assert daemon.apply_action("repo_next") == "redraw_gl16" and daemon.state.repo_page == 1
     assert daemon.apply_action("carousel_next") == "redraw_gl16" and daemon.state.carousel_idx == 1
     assert daemon.apply_action("side_flip") == "redraw_gc16" and daemon.state.orientation == "land_l"

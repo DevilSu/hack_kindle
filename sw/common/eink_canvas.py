@@ -126,6 +126,23 @@ class HitboxRegistry:
         x_l, y_l = fb_to_logical(x_fb, y_fb, orient)
         return self.hit_test_logical(x_l, y_l)
 
+    def to_fb_boxes(self, orient: Orientation) -> list[dict[str, int | str]]:
+        """Export hitboxes mapped into physical PW3 framebuffer coordinates (0..1071, 0..1447)."""
+        out: list[dict[str, int | str]] = []
+        for hb in self.boxes:
+            p0 = logical_to_fb(hb.x0, hb.y0, orient)
+            p1 = logical_to_fb(hb.x1, hb.y1, orient)
+            out.append(
+                {
+                    "action": hb.action_id,
+                    "x0": max(0, min(p0[0], p1[0])),
+                    "y0": max(0, min(p0[1], p1[1])),
+                    "x1": min(FB_WIDTH - 1, max(p0[0], p1[0])),
+                    "y1": min(FB_HEIGHT - 1, max(p0[1], p1[1])),
+                }
+            )
+        return out
+
 
 def tw(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont) -> int:
     box = draw.textbbox((0, 0), text, font=font)

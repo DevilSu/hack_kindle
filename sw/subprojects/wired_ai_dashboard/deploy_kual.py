@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Deploy /mnt/us/extensions/ai_dashboard KUAL extension and verify SIGSTOP/SIGCONT trap recovery."""
+"""Deploy /mnt/us/extensions/ai_dashboard KUAL extension (wired + wireless) and verify trap recovery."""
 
 from __future__ import annotations
 
 import argparse
 import io
 import json
+import socket
 import sys
 import tarfile
 import time
@@ -19,23 +20,64 @@ if str(REPO_ROOT) not in sys.path:
 from sw.common.kindle_ssh import KindleSSH  # noqa: E402
 
 EXT_SRC = Path(__file__).resolve().parent / "kual_extension"
+WIRELESS_CFG_PATH = REPO_ROOT / "sw" / "subprojects" / "wireless_rtc_dashboard" / "wireless_config.json"
 REMOTE_EXT_DIR = "/mnt/us/extensions/ai_dashboard"
+
+BUNDLE_FILES = (
+    "config.xml",
+    "menu.json",
+    "bin/dashboard_ctl.sh",
+    "bin/touch_stream.sh",
+    "bin/ev_pty_stream.sh",
+    "bin/wireless_client.lua",
+    "bin/rtc_pull_loop.sh",
+)
+
+
+def detect_host_lan_ip() -> str:
+    """Discover the Linux host's primary LAN IPv4 address via UDP route lookup (zero packets sent)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("192.0.2.1", 80))
+        ip = s.getsockname()[0]
+    finally:
+        s.close()
+    if ip.startswith("127.") or ip.startswith("192.168.15."):
+        raise RuntimeError(f"Expected Wi-Fi/LAN IPv4 address, got {ip}")
+    return ip
+
+
+def build_wireless_endpoint_conf(lan_ip: str | None = None) -> str:
+    wcfg = json.loads(WIRELESS_CFG_PATH.read_text(encoding="utf-8")) if WIRELESS_CFG_PATH.is_file() else {}
+    host_ip = lan_ip or detect_host_lan_ip()
+    port = int(wcfg.get("http_port", 8766))
+    orient = str(wcfg.get("default_wireless_orientation", "portrait"))
+    refresh_sec = int(wcfg.get("refresh_interval_sec", 300))
+    gc16_every = int(wcfg.get("gc16_every_n_pulls", 12))
+    window_sec = int(wcfg.get("onkey_touch_window_sec", 20))
+    return (
+        f'SERVER_URL="http://{host_ip}:{port}"\n'
+        f'DEFAULT_ORIENT="{orient}"\n'
+        f'REFRESH_SEC="{refresh_sec}"\n'
+        f'GC16_EVERY="{gc16_every}"\n'
+        f'WINDOW_SEC="{window_sec}"\n'
+    )
 
 
 def validate_local_bundle() -> None:
     ET.parse(EXT_SRC / "config.xml")
     menu = json.loads((EXT_SRC / "menu.json").read_text(encoding="utf-8"))
     assert "items" in menu and len(menu["items"]) >= 1
-    for sh in ("dashboard_ctl.sh", "touch_stream.sh"):
-        assert (EXT_SRC / "bin" / sh).is_file(), f"Missing {sh}"
+    for rel in BUNDLE_FILES:
+        assert (EXT_SRC / rel).is_file(), f"Missing {rel}"
 
 
-def deploy(k: KindleSSH) -> list[str]:
+def deploy(k: KindleSSH, *, lan_ip: str | None = None) -> list[str]:
     validate_local_bundle()
     buf = io.BytesIO()
     deployed: list[str] = []
     with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-        for rel in ("config.xml", "menu.json", "bin/dashboard_ctl.sh", "bin/touch_stream.sh"):
+        for rel in BUNDLE_FILES:
             src = EXT_SRC / rel
             ti = tarfile.TarInfo(name=rel)
             data = src.read_bytes()
@@ -44,10 +86,22 @@ def deploy(k: KindleSSH) -> list[str]:
             tf.addfile(ti, io.BytesIO(data))
             deployed.append(f"{REMOTE_EXT_DIR}/{rel}")
 
+        # Generate gitignored wireless_endpoint.conf in-memory for target Kindle deployment
+        conf_bytes = build_wireless_endpoint_conf(lan_ip=lan_ip).encode("utf-8")
+        ti_conf = tarfile.TarInfo(name="wireless_endpoint.conf")
+        ti_conf.size = len(conf_bytes)
+        ti_conf.mode = 0o644
+        tf.addfile(ti_conf, io.BytesIO(conf_bytes))
+        deployed.append(f"{REMOTE_EXT_DIR}/wireless_endpoint.conf")
+
     cmd = (
         f"mkdir -p '{REMOTE_EXT_DIR}/bin' && "
         f"tar -xzf - -C '{REMOTE_EXT_DIR}' && "
-        f"chmod 755 '{REMOTE_EXT_DIR}/bin/'*.sh"
+        f"chmod 755 '{REMOTE_EXT_DIR}/bin/'*.sh '{REMOTE_EXT_DIR}/bin/'*.lua && "
+        "rm -f /var/tmp/KUAL.cache && "
+        "if [ -f /mnt/us/documents/KUAL.sh ]; then "
+        "sed -i \"s|^nohup sh -c 'sleep [0-9]*; lipc-set-prop com.lab126.appmgrd start app://com.mobileread.ixtab.kindlelauncher'.*|nohup sh -c 'sleep 2; lipc-set-prop com.lab126.appmgrd start app://com.mobileread.ixtab.kindlelauncher' </dev/null >/dev/null 2>\\&1 \\&|\" /mnt/us/documents/KUAL.sh; "
+        "fi"
     )
     k.run(cmd, input_bytes=buf.getvalue(), timeout=15.0, check=True)
     return deployed
@@ -84,7 +138,6 @@ def verify_kual_and_trap(k: KindleSSH) -> dict[str, object]:
     # 2. Test disconnect safety trap: start touch_stream.sh over PTY, verify 'T', kill SSH, verify auto-resume!
     stream = k.open_touch_stream(f"'{REMOTE_EXT_DIR}/bin/touch_stream.sh' land_r")
     try:
-        # Read first line of evtest banner to prove grab + start completed
         banner = stream.stdout.readline() if stream.stdout else ""
         assert "Input driver version" in banner, f"Unexpected banner: {banner!r}"
         during_stream = _parse_proc_states(k.run_text(f"'{REMOTE_EXT_DIR}/bin/dashboard_ctl.sh' status"))
@@ -118,13 +171,14 @@ def verify_kual_and_trap(k: KindleSSH) -> dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Deploy and verify Kindle KUAL dashboard extension.")
-    parser.add_argument("--verify", action="store_true", help="Deploy and run Step 2.4 verification suite.")
+    parser.add_argument("--lan-ip", default=None, help="Explicit host LAN IPv4 address for wireless_endpoint.conf.")
+    parser.add_argument("--verify", action="store_true", help="Deploy and run KUAL trap verification suite.")
     args = parser.parse_args()
     k = KindleSSH()
     if args.verify:
         print(json.dumps(verify_kual_and_trap(k), indent=2))
     else:
-        print(json.dumps({"deployed": deploy(k)}, indent=2))
+        print(json.dumps({"deployed": deploy(k, lan_ip=args.lan_ip)}, indent=2))
 
 
 if __name__ == "__main__":

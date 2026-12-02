@@ -76,8 +76,8 @@ Executed `python3 sw/subprojects/wired_ai_dashboard/collectors.py --self-test` (
     "agy_daemons": "3 active"
   },
   "vitals": {
-    "gs65_cpu": "Load 0.63 | 45C",
-    "gs65_ram": "21% (6.4G)",
+    "host_cpu": "Load 0.63 | 45C",
+    "host_ram": "21% (6.4G)",
     "pw3_batt": "100% (USB)"
   }
 }
@@ -102,8 +102,7 @@ Executed `python3 sw/subprojects/wired_ai_dashboard/render_dashboard.py --self-t
   "roundtrip_hitbox_assertions": 63,
   "saved_samples": [
     "hw/subprojects/wired_ai_dashboard/xl1_land_r_verified.png",
-    "hw/subprojects/wired_ai_dashboard/xl1_land_l_verified.png",
-    "hw/subprojects/wired_ai_dashboard/xl1_portrait_verified.png"
+        "hw/subprojects/wired_ai_dashboard/xl1_portrait_verified.png"
   ]
 }
 ```

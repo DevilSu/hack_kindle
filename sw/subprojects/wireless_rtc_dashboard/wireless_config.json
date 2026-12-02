@@ -1,0 +1,11 @@
+{
+  "bind_host": "0.0.0.0",
+  "http_port": 8766,
+  "default_wireless_orientation": "portrait",
+  "refresh_interval_sec": 300,
+  "host_snapshot_cache_sec": 45,
+  "gc16_every_n_pulls": 12,
+  "onkey_touch_window_sec": 20,
+  "touch_debounce_ms": 220,
+  "battery_log_relpath": "downloads/wireless_battery_log.jsonl"
+}

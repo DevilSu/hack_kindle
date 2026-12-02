@@ -34,7 +34,7 @@ from sw.subprojects.wired_ai_dashboard.collectors import (  # noqa: E402
     DashboardSnapshot,
     RepoCardData,
     StagePill,
-    collect_snapshot,
+    build_demo_snapshot,
 )
 
 HW_OUT_DIR = REPO_ROOT / "hw" / "subprojects" / "wired_ai_dashboard"
@@ -140,8 +140,8 @@ def _draw_carousel_box(
     # Register left half of header as carousel_prev / right pill, or clean prev + next zones:
     # Left 60 px of white pill = carousel_prev; rest of pill + title header = carousel_next!
     hitboxes.add("carousel_prev", bx0, y, 68, 62, pad_x=4, pad_y=6)
-    hitboxes.add("carousel_next", bx0 + 72, y, bw0 - 72 + 10, 62, pad_x=4, pad_y=6)
-    hitboxes.add("carousel_next", x, y, bx0 - x - 6, 62, pad_x=2, pad_y=6)
+    hitboxes.add("carousel_next", bx0 + 78, y, bw0 - 78 + 10, 62, pad_x=4, pad_y=6)
+    hitboxes.add("carousel_next", x, y, bx0 - x - 8, 62, pad_x=2, pad_y=6)
 
     avail_h = h - 76
     row_step = avail_h // 3
@@ -176,10 +176,11 @@ def _draw_carousel_box(
             )
             ty += row_step
     elif idx == 1:
+        link_title = snap.daemons.get("link_title", "USB RNDIS & AGY")
         kv_rows = [
             ("Telegram Bridge", snap.daemons.get("telegram", "?"), "systemd / bot"),
             ("Tailscale Mesh", snap.daemons.get("tailscale", "?"), "tailscale0 link"),
-            ("USB RNDIS & AGY", snap.daemons.get("usb_ssh", "?"), snap.daemons.get("agy_daemons", "")),
+            (link_title, snap.daemons.get("usb_ssh", "?"), snap.daemons.get("agy_daemons", "")),
         ]
         for title, badge, sub in kv_rows:
             is_ok = badge.startswith(("UP", "OK"))
@@ -190,9 +191,13 @@ def _draw_carousel_box(
             ty += row_step
     else:
         kv_rows = [
-            ("gs65 CPU & Temp", snap.vitals.get("gs65_cpu", "?"), "Host compute thermal"),
-            ("gs65 Memory", snap.vitals.get("gs65_ram", "?"), "Active host RAM"),
-            ("Kindle PW3 Power", snap.vitals.get("pw3_batt", "?"), "MAX77696 USB 5V"),
+            ("Host CPU & Temp", snap.vitals.get("host_cpu", "?"), "Host compute thermal"),
+            ("Host Memory", snap.vitals.get("host_ram", "?"), "Active host RAM"),
+            (
+                "Kindle PW3 Power",
+                snap.vitals.get("pw3_batt", "?"),
+                snap.vitals.get("pw3_batt_sub", "MAX77696 USB 5V"),
+            ),
         ]
         for title, val, sub in kv_rows:
             draw.rectangle([x + 12, ty, x + w - 12, ty + row_h], fill=248, outline=0, width=2)
@@ -275,25 +280,31 @@ def render_dashboard(
     draw = ImageDraw.Draw(img)
     hitboxes = HitboxRegistry()
 
-    # 1. Top Header Bar (74 px) with [RDR] exit button (left) & [<> SIDE] button (right)
+    # 1. Top Header Bar (74 px) with [RDR] exit, [SYNC] live refresh, & [<> SIDE] orientation buttons
     draw.rectangle([0, 0, W, 74], fill=0)
-    rdr_x, rdr_y, rdr_w, rdr_h = 18, 10, 118, 54
+    rdr_x, rdr_y, rdr_w, rdr_h = 18, 10, 114, 54
     draw_button(draw, rdr_x, rdr_y, rdr_w, rdr_h, "RDR", load_font("mono_bold", 25), inverted=False)
-    hitboxes.add("reader_exit", rdr_x, rdr_y, rdr_w, rdr_h, pad_x=10, pad_y=10)
+    hitboxes.add("reader_exit", rdr_x, rdr_y, rdr_w, rdr_h, pad_x=6, pad_y=10)
+
+    sync_x, sync_y, sync_w, sync_h = rdr_x + rdr_w + 14, 10, 128, 54
+    draw_button(draw, sync_x, sync_y, sync_w, sync_h, "SYNC", load_font("mono_bold", 25), inverted=False)
+    hitboxes.add("force_refresh", sync_x, sync_y, sync_w, sync_h, pad_x=6, pad_y=10)
 
     side_lbl = ORIENT_BADGE[orient]
-    side_w, side_h = (224 if orient != "portrait" else 174), 54
+    side_w, side_h = (224 if orient != "portrait" else 168), 54
     side_x, side_y = W - 18 - side_w, 10
     draw_button(draw, side_x, side_y, side_w, side_h, side_lbl, load_font("mono_bold", 25), inverted=False)
-    hitboxes.add("side_flip", side_x, side_y, side_w, side_h, pad_x=10, pad_y=10)
+    hitboxes.add("side_flip", side_x, side_y, side_w, side_h, pad_x=8, pad_y=10)
 
+    title_x = sync_x + sync_w + 18
     if orient != "portrait":
-        draw.text((rdr_x + rdr_w + 18, 19), "GS65 // AI HUB", font=load_font("sans_bold", 32), fill=255)
+        draw.text((title_x, 19), "HOST // AI HUB", font=load_font("sans_bold", 32), fill=255)
         batt_short = snap.vitals.get("pw3_batt", "100%").split()[0]
-        hdr_info = f"{snap.captured_at_local} | {batt_short} | FL {state.fl_intensity}"
-        right_text(draw, side_x - 20, 22, hdr_info, font=load_font("mono_bold", 24), fill=245)
+        mode_badge = snap.vitals.get("hdr_mode", f"FL {state.fl_intensity}")
+        hdr_info = f"{snap.captured_at_local} | {batt_short} | {mode_badge}"
+        right_text(draw, side_x - 18, 22, hdr_info, font=load_font("mono_bold", 24), fill=245)
     else:
-        draw.text((rdr_x + rdr_w + 16, 20), "AI HUB", font=load_font("sans_bold", 30), fill=255)
+        draw.text((title_x, 20), "AI HUB", font=load_font("sans_bold", 30), fill=255)
         batt_short = snap.vitals.get("pw3_batt", "100%").split()[0]
         right_text(
             draw, side_x - 16, 22,
@@ -413,7 +424,7 @@ def render_dashboard(
 
 def run_self_test() -> int:
     HW_OUT_DIR.mkdir(parents=True, exist_ok=True)
-    snap = collect_snapshot()
+    snap = build_demo_snapshot()
     saved_files: list[str] = []
     roundtrip_checks = 0
 
@@ -425,21 +436,41 @@ def run_self_test() -> int:
             assert fb_img.mode == "L"
 
             # Verify every registered button center round-trips through logical -> FB -> logical hit_test
-            expected_actions = {"reader_exit", "side_flip", "repo_prev", "repo_next", "carousel_prev", "carousel_next"}
+            expected_actions = {
+                "reader_exit",
+                "force_refresh",
+                "side_flip",
+                "repo_prev",
+                "repo_next",
+                "carousel_prev",
+                "carousel_next",
+            }
             found_actions = {hb.action_id for hb in reg.boxes}
             assert expected_actions.issubset(found_actions), (expected_actions, found_actions)
 
-            for hb in reg.boxes:
+            # Assert distinct actions never overlap in logical coordinates
+            for idx_a, hb_a in enumerate(reg.boxes):
+                for hb_b in reg.boxes[idx_a + 1 :]:
+                    if hb_a.action_id == hb_b.action_id:
+                        continue
+                    overlap_x = max(hb_a.x0, hb_b.x0) <= min(hb_a.x1, hb_b.x1)
+                    overlap_y = max(hb_a.y0, hb_b.y0) <= min(hb_a.y1, hb_b.y1)
+                    assert not (overlap_x and overlap_y), f"Overlapping hitboxes on {orient}: {hb_a} vs {hb_b}"
+
+            fb_boxes = reg.to_fb_boxes(orient)
+            assert len(fb_boxes) == len(reg.boxes)
+            for hb, fbb in zip(reg.boxes, fb_boxes):
                 cx_l, cy_l = hb.center
                 x_fb, y_fb = logical_to_fb(cx_l, cy_l, orient)
                 assert 0 <= x_fb <= 1071 and 0 <= y_fb <= 1447, (orient, hb, x_fb, y_fb)
+                assert int(fbb["x0"]) <= x_fb <= int(fbb["x1"]) and int(fbb["y0"]) <= y_fb <= int(fbb["y1"])
                 back_l = fb_to_logical(x_fb, y_fb, orient)
                 assert back_l == (cx_l, cy_l), (back_l, (cx_l, cy_l))
                 hit = reg.hit_test_fb(x_fb, y_fb, orient)
                 assert hit == hb.action_id, f"Hitbox mismatch on {orient}: {hit} != {hb.action_id}"
                 roundtrip_checks += 1
 
-            if c_idx == 0:
+            if c_idx == 0 and orient in ("land_r", "portrait"):
                 out_logical = HW_OUT_DIR / f"xl1_{orient}_verified.png"
                 logical_img.save(out_logical, optimize=True)
                 saved_files.append(str(out_logical.relative_to(REPO_ROOT)))

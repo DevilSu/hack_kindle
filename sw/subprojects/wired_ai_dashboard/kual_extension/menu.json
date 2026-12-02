@@ -5,29 +5,43 @@
 			"priority": 1,
 			"items": [
 				{
-					"name": "Start Wired [LAND-R: USB Right]",
+					"name": "Start Wireless [Touch · 5m · Portrait]",
 					"priority": 1,
+					"action": "bin/dashboard_ctl.sh",
+					"params": "start_wireless_touch portrait",
+					"exitmenu": true
+				},
+				{
+					"name": "Start Wireless [RTC Sleep · 5m · Portrait]",
+					"priority": 2,
+					"action": "bin/dashboard_ctl.sh",
+					"params": "start_wireless_rtc portrait",
+					"exitmenu": true
+				},
+				{
+					"name": "Start Wired [LAND-R: USB Right]",
+					"priority": 3,
 					"action": "bin/dashboard_ctl.sh",
 					"params": "start land_r",
 					"exitmenu": true
 				},
 				{
 					"name": "Start Wired [LAND-L: USB Left]",
-					"priority": 2,
+					"priority": 4,
 					"action": "bin/dashboard_ctl.sh",
 					"params": "start land_l",
 					"exitmenu": true
 				},
 				{
 					"name": "Start Wired [PORTRAIT]",
-					"priority": 3,
+					"priority": 5,
 					"action": "bin/dashboard_ctl.sh",
 					"params": "start portrait",
 					"exitmenu": true
 				},
 				{
 					"name": "Stop & Return to Reader",
-					"priority": 4,
+					"priority": 6,
 					"action": "bin/dashboard_ctl.sh",
 					"params": "stop",
 					"exitmenu": true

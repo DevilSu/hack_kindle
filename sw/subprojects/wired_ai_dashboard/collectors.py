@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 2 telemetry, quota window, and projects_with_AI stage collectors for gs65."""
+"""Stage 2 telemetry, quota window, and projects_with_AI stage collectors for Linux host."""
 
 from __future__ import annotations
 
@@ -154,7 +154,7 @@ def collect_token_telemetry(
     home = Path.home()
     if profile_roots is None:
         profile_roots = [
-            home / ".gemini-account2" / "antigravity-cli",
+            *sorted(home.glob(".gemini-*/antigravity-cli")),
             home / ".gemini" / "antigravity-cli",
             home / "snap" / "antigravity-cli" / "common" / ".gemini" / "antigravity-cli",
         ]
@@ -410,7 +410,7 @@ def collect_threads(limit: int = 3, now_ts: float | None = None) -> list[ThreadI
     now = now_ts if now_ts is not None else time.time()
     home = Path.home()
     candidates = [
-        home / ".gemini-account2" / "antigravity-cli" / "conversation_summaries.db",
+        *[p / "conversation_summaries.db" for p in sorted(home.glob(".gemini-*/antigravity-cli"))],
         home / ".gemini" / "antigravity-cli" / "conversation_summaries.db",
     ]
     db_path = next((p for p in candidates if p.is_file()), None)
@@ -539,8 +539,8 @@ def collect_daemons_and_vitals(
         batt_str = "100% (USB)"
 
     vitals = {
-        "gs65_cpu": f"Load {load1} | {cpu_temp}",
-        "gs65_ram": ram_str,
+        "host_cpu": f"Load {load1} | {cpu_temp}",
+        "host_ram": ram_str,
         "pw3_batt": batt_str,
     }
     return daemons, vitals
@@ -560,7 +560,7 @@ def collect_snapshot(
     repos = collect_projects(config=cfg, now_ts=now)
     threads = collect_threads(limit=3, now_ts=now)
     daemons, vitals = collect_daemons_and_vitals(usb_ping_ms=usb_ping_ms, pw3_battery=pw3_battery)
-    host_name = os.uname().nodename.split(".")[0] or "gs65"
+    host_name = "host"
     local_time = datetime.now().strftime("%H:%M")
 
     return DashboardSnapshot(
@@ -573,6 +573,81 @@ def collect_snapshot(
         steps_all=steps,
         dedup_profiles_scanned=dedup_cnt,
         models=gauges,
+        repos=repos,
+        threads=threads,
+        daemons=daemons,
+        vitals=vitals,
+    )
+
+
+def build_demo_snapshot() -> DashboardSnapshot:
+    """Return a deterministic, PII-free reference snapshot for --self-test PNG generation."""
+    models = [
+        ModelGaugeData("orchestrator", "Orchestrator", 1_100_000, 2_400_000, 6_200_000, 3_000_000, 0.375, "38% | 6.20M"),
+        ModelGaugeData("gemini_pro", "Gemini 4 Pro", 2_250_000, 5_100_000, 14_800_000, 3_000_000, 0.75, "75% | 14.8M"),
+        ModelGaugeData("flash_worker", "Flash Worker", 1_500_000, 3_200_000, 9_400_000, 6_000_000, 0.25, "25% | 9.40M"),
+        ModelGaugeData("claude", "Claude 5.5", 250_000, 600_000, 1_800_000, 2_000_000, 0.125, "12% | 1.80M"),
+    ]
+    repos = [
+        RepoCardData(
+            name="hack_kindle",
+            pills=[
+                StagePill("S0", "done", "research", "Completed"),
+                StagePill("S1", "done", "jailbreak_and_toolchain", "Completed"),
+                StagePill("S2", "done", "wired_ai_dashboard", "Completed"),
+                StagePill("S3", "done", "wireless_rtc_dashboard", "Completed"),
+            ],
+            done_count=4,
+            total_count=4,
+            day_badge="Day 3",
+            focus_line="S3: wireless_rtc_dashboard (Completed)",
+            summary_text="Adaptive 300 PPI e-ink workstation dashboard over wired USB g_ether and cordless 2.4 GHz Wi-Fi + MAX77696 RTC sleep.",
+            git_line="Git: main clean · verified",
+            last_ts=1.0,
+        ),
+        RepoCardData(
+            name="fpga_audio_dsp",
+            pills=[
+                StagePill("S0", "done", "research", "Completed"),
+                StagePill("S1", "done", "rtl_core", "Completed"),
+                StagePill("S2", "active", "dma_stream", "Active"),
+                StagePill("S3", "planned", "validation", "Planned"),
+            ],
+            done_count=2,
+            total_count=4,
+            day_badge="Day 2",
+            focus_line="Stage 2: dma_stream",
+            summary_text="Non-blocking AXI-Stream sensor pipeline and fixed-point decimation filter bench.",
+            git_line="Git: main clean · 12m ago",
+            last_ts=0.9,
+        ),
+    ]
+    threads = [
+        ThreadItemData("Kindle Cordless Dashboard", "a1b2c3d4", 48, "hack_kindle", "RUN", True),
+        ThreadItemData("AXI-Stream Filter Verification", "e5f6a7b8", 34, "fpga_audio_dsp", "18m", False),
+        ThreadItemData("Enclosure Tolerance Audit", "c9d0e1f2", 22, "cad_workspace", "2h", False),
+    ]
+    daemons = {
+        "telegram": "UP",
+        "tailscale": "UP (mesh)",
+        "usb_ssh": "OK (0.30 ms)",
+        "agy_daemons": "2 active",
+    }
+    vitals = {
+        "host_cpu": "Load 0.42 | 54C",
+        "host_ram": "18% (5.8G)",
+        "pw3_batt": "98% (4.15V)",
+    }
+    return DashboardSnapshot(
+        captured_at_local="12:00",
+        host_name="host",
+        reset_in_str="03h 15m",
+        tokens_5h=5_100_000,
+        tokens_24h=11_300_000,
+        tokens_all=32_200_000,
+        steps_all=840,
+        dedup_profiles_scanned=1,
+        models=models,
         repos=repos,
         threads=threads,
         daemons=daemons,

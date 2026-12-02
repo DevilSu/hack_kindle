@@ -4,7 +4,6 @@
     "short_model": "PW3",
     "model_code": "DP75SDI",
     "codename": "Musashi",
-    "serial_prefix": "G090G1",
     "usb_vendor_id": "1949",
     "usb_product_id": "0004",
     "expected_firmware_prefix": "Kindle 5.13.7",

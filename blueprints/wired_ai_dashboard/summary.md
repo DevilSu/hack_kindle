@@ -33,5 +33,5 @@
 | **`RDR`** | Top-left header (`118 x 54 px`) | Closes `evtest --grab`, fires `SIGCONT` on `cvm`/`awesome`/`pillowd`, restores Reader UI (`~0.65 s`), and watches `state.json` |
 | **`<> LAND-R` / `LAND-L` / `PORT`** | Top-right header (`224 x 54 px`) | Cycles `land_r -> land_l -> portrait -> land_r` with a clean `GC16` full-flash refresh and persists orientation to `state.json` |
 | **`< PREV` / `NEXT >`** | Projects header (`156 x 54 px` each) | Pages `7` structured `projects_with_AI` repos (`2` cards/page `1/4..4/4` in Landscape; `1` card/page `1/7..7/7` in Portrait) |
-| **`< 1/3 ●○○ >`** | Live Carousel header (`248 x 46 px`) | Cycles tap-only `3`-card status strip: `1/3 Threads` -> `2/3 Daemons & Net` -> `3/3 gs65 & PW3 Vitals` |
+| **`< 1/3 ●○○ >`** | Live Carousel header (`248 x 46 px`) | Cycles tap-only `3`-card status strip: `1/3 Threads` -> `2/3 Daemons & Net` -> `3/3 host & PW3 Vitals` |
 | **`KUAL -> AI Workstation Dashboard`** | `/mnt/us/extensions/ai_dashboard/` | 1-tap `Start Wired [LAND-R / LAND-L / PORTRAIT]` and `Stop & Return to Reader` directly from the Kindle library |

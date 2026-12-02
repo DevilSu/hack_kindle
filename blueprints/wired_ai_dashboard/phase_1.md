@@ -4,7 +4,7 @@
 
 | <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
 | :--- | :--- |
-| <span style="color: #EBCB8B;">**Author**</span> | devilsu |
+| <span style="color: #EBCB8B;">**Author**</span> | hack_kindle |
 | <span style="color: #EBCB8B;">**Created**</span> | 2026-11-29 20:30 PST |
 | <span style="color: #EBCB8B;">**Modified**</span> | 2026-11-30 19:00 PST |
 | <span style="color: #EBCB8B;">**Version**</span> | v1.0.0 |
@@ -43,7 +43,7 @@
 ### <span style="color: #81A1C1;">**1.1 TL;DR**</span>
 
 * <span style="color: #EBCB8B;">**Physical-Verified `XL-1` `300 PPI` Cockpit:**</span> Renders the hardware-approved `Option A` Swiss Cockpit at `24–78 px` (`5.8–18.7 pt`, zero text `< 24 px`) across `LAND-R` (`1448 x 1072`, `ROTATE_270` default), `LAND-L` (`ROTATE_90`), and `PORTRAIT` (`1072 x 1448`) with `flIntensity=0` pure reflective e-paper.
-* <span style="color: #EBCB8B;">**Live Telemetry & Interactive Paging:**</span> Collects inode-deduplicated `.gemini-account2` tokens (`5 h` + `24 h` `8`-segment model gauges), scans `7` structured `projects_with_AI` repos into `2`-card pages (`PG 1/4..4/4`), and drives a tap-only `3`-card bottom-left carousel (`1 Threads` / `2 Daemons & Net` / `3 gs65 & PW3 Vitals`).
+* <span style="color: #EBCB8B;">**Live Telemetry & Interactive Paging:**</span> Collects inode-deduplicated `.gemini*` tokens (`5 h` + `24 h` `8`-segment model gauges), scans `7` structured `projects_with_AI` repos into `2`-card pages (`PG 1/4..4/4`), and drives a tap-only `3`-card bottom-left carousel (`1 Threads` / `2 Daemons & Net` / `3 host & PW3 Vitals`).
 * <span style="color: #EBCB8B;">**Crash-Safe `KUAL` App & `evdev` Touch:**</span> Streams `/dev/input/event1` (`cyttsp4_mt`) taps over `0.3 ms` USB SSH to trigger `< PREV`, `NEXT >`, `< 1/3 ●○○ >`, `<> LAND-R`, and `[RDR]` Reader resume while `SIGSTOP`/`SIGCONT` + an `EXIT`/`HUP`/`INT`/`TERM` trap protects Kindle UI responsiveness.
 
 ### <span style="color: #81A1C1;">**1.2 ELI5 (Explain Like I'm 5)**</span>
@@ -52,7 +52,7 @@
 >
 > <br>
 >
-> Since the PW3 has no built-in tilt sensor and connects to `gs65` over a `0.3 ms` USB cable, your desktop computer handles all heavy log scanning, page drawing, and rotation math (`LAND-R` / `LAND-L` / `PORTRAIT`), then streams screenshots to `FBInk`. Whenever you tap `< PREV`, `NEXT >`, `<> LAND-R`, or `1/3`, the Kindle forwards that tap coordinate over USB so the screen flips instantly—and tapping `[RDR]` or unplugging USB wakes the normal Kindle book reader back up cleanly.
+> Since the PW3 has no built-in tilt sensor and connects to `host` over a `0.3 ms` USB cable, your desktop computer handles all heavy log scanning, page drawing, and rotation math (`LAND-R` / `LAND-L` / `PORTRAIT`), then streams screenshots to `FBInk`. Whenever you tap `< PREV`, `NEXT >`, `<> LAND-R`, or `1/3`, the Kindle forwards that tap coordinate over USB so the screen flips instantly—and tapping `[RDR]` or unplugging USB wakes the normal Kindle book reader back up cleanly.
 
 ### <span style="color: #81A1C1;">**1.3 Sources**</span>
 
@@ -67,16 +67,16 @@
 
 ```text
 +----------------------------------------------------------------------------------+
-|          LAYER 1: HOST TELEMETRY & STATE ENGINE (gs65 / Python 3.14.4)           |
+|          LAYER 1: HOST TELEMETRY & STATE ENGINE (host / Python 3.14.4)           |
 |  [collectors.py]                                                                 |
-|   - Tokens: ~/.gemini-account2 + ~/.gemini (st_dev, st_ino dedup) + agy models   |
+|   - Tokens: ~/.gemini* + ~/.gemini (st_dev, st_ino dedup) + agy models   |
 |   - Repos : ../*/readme.md Stage tables + diary.md + git log/status (7 repos)    |
 |   - Strip : conversation_summaries.db (?mode=ro) + Telegram/Tailscale + PW3 batt |
 +----------------------------------------+-----------------------------------------+
                                          | DashboardSnapshot + UIState (page, card, orient)
                                          v
 +----------------------------------------------------------------------------------+
-|         LAYER 2: ADAPTIVE 300 PPI XL-1 RENDERER & HITBOX ENGINE (gs65)           |
+|         LAYER 2: ADAPTIVE 300 PPI XL-1 RENDERER & HITBOX ENGINE (host)           |
 |  [eink_canvas.py] + [render_dashboard.py]                                        |
 |   - Layout: Option A Swiss Cockpit (24-78 px type, 2 repo cards/pg, 3-card box)  |
 |   - Controls: <> SIDE, < PREV / NEXT >, < 1/3 ●○○ >, [RDR] + exact HitboxRects   |
@@ -102,7 +102,7 @@
 | :--- | :--- | :--- | :--- |
 | <span style="color: #EBCB8B;">**Kindle `PW3` + `FBInk`**</span> | `5.13.7` / `FBInk v1.25.0-179-gacf31a3` | `192.168.15.244` (`USBNetwork 0.22.N`) | Target `1072 x 1448` (`300 PPI`, `8 BPP`) EPDC display (`GL16`/`GC16`) |
 | <span style="color: #EBCB8B;">**Touchscreen Hardware**</span> | `cyttsp4_mt` (`/dev/input/event1`) | `MT_X: 0..1071`, `MT_Y: 0..1447` | Raw capacitive multi-touch events streamed in `16 B` `input_event` structs |
-| <span style="color: #EBCB8B;">**Host Python & Pillow**</span> | `Python 3.14.4` + `Pillow 12.1.1` | `gs65` system runtime | Telemetry aggregation, `8-bit` `"L"` rendering, and `ROTATE_270`/`90` |
+| <span style="color: #EBCB8B;">**Host Python & Pillow**</span> | `Python 3.14.4` + `Pillow 12.1.1` | `host` system runtime | Telemetry aggregation, `8-bit` `"L"` rendering, and `ROTATE_270`/`90` |
 | <span style="color: #EBCB8B;">**System TTF Fonts**</span> | `LiberationSans` & `DejaVuSansMono` | `/usr/share/fonts/truetype/{liberation,dejavu}/` | Crisp high-DPI typography (`24–78 px`, zero `< 24 px` labels) |
 | <span style="color: #EBCB8B;">**Host SSH & Network**</span> | `OpenSSH` (`-F /dev/null`) + `Kindle-Direct` | `downloads/ssh/id_ed25519_kindle` | Passwordless `0.3 ms` `BatchMode=yes` command, PNG push, and event stream |
 
@@ -124,10 +124,10 @@
 * <span style="color: #EBCB8B;">**`sw/common/kindle_ssh.py`:**</span> Reusable sandbox-safe OpenSSH helper (`-F /dev/null` + `downloads/ssh/id_ed25519_kindle`), streaming PNG upload (`fbink -f` / `-c -f`), `max77696-battery` mV/uV parser, `lipc-set-prop` helpers, and background `/dev/input/event1` stream launcher.
 * <span style="color: #EBCB8B;">**`sw/common/eink_canvas.py`:**</span> `300 PPI` Pillow toolkit (`fit_text`, `wrap_lines`, `draw_button`, `draw_segmented_bar`, `draw_stage_pills`), `HitboxRegistry` recording logical clickable boxes `(id, x0, y0, x1, y1)`, and final PNG orientation rotation helper.
 * <span style="color: #EBCB8B;">**`sw/subprojects/wired_ai_dashboard/dashboard_config.json`:**</span> User-tunable defaults (`default_orientation: "land_r"`, `fl_intensity: 0`, `refresh_interval_sec: 45`, `gc16_every_n_frames: 15`, rolling `5h` and `24h` reference token caps per model tier, and repo filter list).
-* <span style="color: #EBCB8B;">**`sw/subprojects/wired_ai_dashboard/collectors.py`:**</span> Collects inode-deduplicated `transcript.jsonl` token metrics, `agy models` tiers, `projects_with_AI` Stage tables + `diary.md` `Day X` + `git` recency across `7` repos, `conversation_summaries.db` threads, `antigravity-telegram.service`, `tailscale0`, `gs65` load/CPU temp, and `PW3` battery vitals into a `DashboardSnapshot` dataclass.
+* <span style="color: #EBCB8B;">**`sw/subprojects/wired_ai_dashboard/collectors.py`:**</span> Collects inode-deduplicated `transcript.jsonl` token metrics, `agy models` tiers, `projects_with_AI` Stage tables + `diary.md` `Day X` + `git` recency across `7` repos, `conversation_summaries.db` threads, `antigravity-telegram.service`, `tailscale0`, `host` load/CPU temp, and `PW3` battery vitals into a `DashboardSnapshot` dataclass.
 * <span style="color: #EBCB8B;">**`sw/subprojects/wired_ai_dashboard/render_dashboard.py`:**</span> Renders `XL-1` (`LAND-R` / `LAND-L` `1448 x 1072` 2-column cockpit and responsive `PORTRAIT` `1072 x 1448` variant) with zero `< 24 px` labels, populating `PG 1/4..4/4` (`2` cards/page), Carousel `1/3..3/3`, and explicit hitboxes (`side_flip`, `repo_prev`, `repo_next`, `carousel_prev`, `carousel_next`, `reader_exit`).
 * <span style="color: #EBCB8B;">**`sw/subprojects/wired_ai_dashboard/kual_extension/` + `deploy_kual.py`:**</span> `KUAL` menu extension (`config.xml`, `menu.json`, `bin/dashboard_ctl.sh`, `bin/touch_stream.sh`) deployed over SSH to `/mnt/us/extensions/ai_dashboard/` providing 1-tap `Start LAND-R`, `Start LAND-L`, `Start PORTRAIT`, `Restore Reader UI`, and `state.json` persistence.
-* <span style="color: #EBCB8B;">**`sw/subprojects/wired_ai_dashboard/push_daemon.py`:**</span> Main interactive wired runtime loop combining a `30–60 s` refresh ticker, `GL16` partial updates (`fbink -f`), `GC16` full-flash de-ghosting (`fbink -c -f`) every `15` frames or on page/orientation change, and instant `< 100 ms` `cyttsp4_mt` tap decoding on `gs65`.
+* <span style="color: #EBCB8B;">**`sw/subprojects/wired_ai_dashboard/push_daemon.py`:**</span> Main interactive wired runtime loop combining a `30–60 s` refresh ticker, `GL16` partial updates (`fbink -f`), `GC16` full-flash de-ghosting (`fbink -c -f`) every `15` frames or on page/orientation change, and instant `< 100 ms` `cyttsp4_mt` tap decoding on `host`.
 
 ### <span style="color: #81A1C1;">**4.2 End-to-End Execution Lifecycle & Coordinate Mapping**</span>
 
@@ -142,7 +142,7 @@ $$
 <span style="color: #EBCB8B;">**Interactive Control Loop Lifecycle**</span>
 
 * <span style="color: #EBCB8B;">**Step A — Enter Dashboard Mode:**</span> DVS taps `KUAL` -> `AI Dashboard` -> `Start Wired (LAND-R)` (or `push_daemon.py` attaches directly over SSH), calling `dashboard_ctl.sh start <orient>`: saves previous `flIntensity`, sets `flIntensity=0` & `preventScreenSaver=1`, sends `SIGSTOP` to `cvm`/`awesome`/`pillowd`, and immediately paints Frame `1` with a clean `GC16` flash.
-* <span style="color: #EBCB8B;">**Step B — Event-Driven Touch + Periodic Telemetry Loop:**</span> A background SSH channel streams `cat /dev/input/event1` (`16-byte` `<IIHHi` ARM packets) to `gs65` (`debounce = 220 ms`). Tapping `<> SIDE` cycles `LAND-R` -> `LAND-L` -> `PORTRAIT` with a `GC16` flash; `< PREV`/`NEXT >` flips repo pages `1/4..4/4`; `< 1/3 ●○○ >` switches the bottom-left carousel card (`1 Threads` -> `2 Daemons/Net` -> `3 gs65/PW3 Vitals`); `[RDR]` triggers clean Reader resume.
+* <span style="color: #EBCB8B;">**Step B — Event-Driven Touch + Periodic Telemetry Loop:**</span> A background SSH channel streams `cat /dev/input/event1` (`16-byte` `<IIHHi` ARM packets) to `host` (`debounce = 220 ms`). Tapping `<> SIDE` cycles `LAND-R` -> `LAND-L` -> `PORTRAIT` with a `GC16` flash; `< PREV`/`NEXT >` flips repo pages `1/4..4/4`; `< 1/3 ●○○ >` switches the bottom-left carousel card (`1 Threads` -> `2 Daemons/Net` -> `3 host/PW3 Vitals`); `[RDR]` triggers clean Reader resume.
 * <span style="color: #EBCB8B;">**Step C — Safe Exit to Reader:**</span> Tapping `[RDR]`, running `dashboard_ctl.sh stop`, hitting `Ctrl+C` on `push_daemon.py`, or unplugging the USB cable fires the remote cleanup `trap`, sending `SIGCONT` to `cvm`/`awesome`/`pillowd` and restoring `preventScreenSaver 0` + `flIntensity`.
 
 ---
@@ -172,13 +172,13 @@ $$
 
 1. <span style="color: #EBCB8B;">**Implementation Scope**</span>:
    * Author `sw/subprojects/wired_ai_dashboard/dashboard_config.json` and `sw/subprojects/wired_ai_dashboard/collectors.py`.
-   * Parse `transcript.jsonl` files across `.gemini-account2` (Primary) and `.gemini` / `snap` roots with strict `(st_dev, st_ino)` deduplication into rolling `5 h`, `24 h`, and total token counters per model tier (`Orchestrator`, `Gemini 4 Pro`, `Flash Worker`, `Claude 5.5`).
-   * Parse `readme.md` Stage tables, `blueprints/diary.md` latest `Day X` + summary sentences, and `git log -1` / `git status -s` across the `7` structured blueprint repos; query `conversation_summaries.db` (`?mode=ro`), `antigravity-telegram.service`, `tailscale0`, and `gs65` CPU/temp/RAM.
+   * Parse `transcript.jsonl` files across `.gemini*` (Primary) and `.gemini` / `snap` roots with strict `(st_dev, st_ino)` deduplication into rolling `5 h`, `24 h`, and total token counters per model tier (`Orchestrator`, `Gemini 4 Pro`, `Flash Worker`, `Claude 5.5`).
+   * Parse `readme.md` Stage tables, `blueprints/diary.md` latest `Day X` + summary sentences, and `git log -1` / `git status -s` across the `7` structured blueprint repos; query `conversation_summaries.db` (`?mode=ro`), `antigravity-telegram.service`, `tailscale0`, and `host` CPU/temp/RAM.
 
 2. <span style="color: #EBCB8B;">**Verification Specification**</span>:
-   * <span style="color: #EBCB8B;">**SUT (System Under Test)**</span>: `sw/subprojects/wired_ai_dashboard/collectors.py` against live `gs65` logs, SQLite DB, systemd, and `projects_with_AI` tree.
+   * <span style="color: #EBCB8B;">**SUT (System Under Test)**</span>: `sw/subprojects/wired_ai_dashboard/collectors.py` against live `host` logs, SQLite DB, systemd, and `projects_with_AI` tree.
    * <span style="color: #EBCB8B;">**Testbench & Runner**</span>: `python3 sw/subprojects/wired_ai_dashboard/collectors.py --self-test`
-   * <span style="color: #EBCB8B;">**Input Stimulus**</span>: Live `.gemini` / `.gemini-account2` brain directories, synthetic duplicate bind-mount test fixture in temp dir, and live workspace repo tree.
+   * <span style="color: #EBCB8B;">**Input Stimulus**</span>: Live `.gemini` / `.gemini*` brain directories, synthetic duplicate bind-mount test fixture in temp dir, and live workspace repo tree.
    * <span style="color: #EBCB8B;">**Monitored Outputs**</span>: JSON `DashboardSnapshot` payload (`5h` / `24h` / cumulative tokens, deduplicated profile count, `7` repo cards sorted by recency, `3` live threads, daemon/vital metrics) and exit code `0`.
    * <span style="color: #EBCB8B;">**Test Scenarios**</span>: Assert `(st_dev, st_ino)` deduplication prevents double-counting when two paths share an inode, assert zero exceptions if one repo lacks `diary.md`, and assert all `7` blueprint repos report non-empty stage counts.
 
@@ -192,7 +192,7 @@ $$
 
 1. <span style="color: #EBCB8B;">**Implementation Scope**</span>:
    * Author `sw/common/eink_canvas.py` and `sw/subprojects/wired_ai_dashboard/render_dashboard.py`.
-   * Implement `XL-1` Swiss Cockpit rendering for all `3` orientations (`land_r` `1448 x 1072` -> `ROTATE_270`, `land_l` `1448 x 1072` -> `ROTATE_90`, `portrait` `1072 x 1448`), all `4` project pages (`2` cards/page across `7` repos), and all `3` carousel cards (`1 Threads`, `2 Daemons/Net`, `3 gs65/PW3 Vitals`), enforcing `font >= 24 px` and emitting exact `HitboxRegistry` boxes for `side_flip`, `repo_prev`, `repo_next`, `carousel_prev`, `carousel_next`, and `reader_exit`.
+   * Implement `XL-1` Swiss Cockpit rendering for all `3` orientations (`land_r` `1448 x 1072` -> `ROTATE_270`, `land_l` `1448 x 1072` -> `ROTATE_90`, `portrait` `1072 x 1448`), all `4` project pages (`2` cards/page across `7` repos), and all `3` carousel cards (`1 Threads`, `2 Daemons/Net`, `3 host/PW3 Vitals`), enforcing `font >= 24 px` and emitting exact `HitboxRegistry` boxes for `side_flip`, `repo_prev`, `repo_next`, `carousel_prev`, `carousel_next`, and `reader_exit`.
 
 2. <span style="color: #EBCB8B;">**Verification Specification**</span>:
    * <span style="color: #EBCB8B;">**SUT (System Under Test)**</span>: `sw/common/eink_canvas.py` + `sw/subprojects/wired_ai_dashboard/render_dashboard.py`.
@@ -266,7 +266,7 @@ $$
 | <span style="color: #EBCB8B;">**E-Ink Ghosting After Repeated Partial Updates**</span> | Medium | Use `fbink -f` (`GL16`) for fast `30–60 s` telemetry ticks and trigger full-flash `fbink -c -f` (`GC16`) every `15` frames as well as on page/carousel/orientation switches. |
 | <span style="color: #EBCB8B;">**Taps Bleed Through to Background Kindle Reader (`cvm` / `Xorg`)**</span> | High | `dashboard_ctl.sh start` sends `SIGSTOP` to `cvm`, `awesome`, and `pillowd` while `evtest --grab` (`EVIOCGRAB`) blocks `Xorg` from receiving `/dev/input/event1` events. |
 | <span style="color: #EBCB8B;">**USB Unplug Leaves Kindle Stuck With Stopped GUI**</span> | High | `touch_stream.sh` binds `trap cleanup EXIT HUP INT TERM` directly on the Kindle SSH session so cable disconnect immediately triggers `SIGCONT` and resets `preventScreenSaver 0`. |
-| <span style="color: #EBCB8B;">**`bwrap` Bind-Mount Double-Counts `.gemini-account2` Tokens**</span> | Medium | `collectors.py` keys every scanned profile directory by `(st_dev, st_ino)` before reading `transcript.jsonl`, preventing double-counting between `~/.gemini` and `~/.gemini-account2`. |
+| <span style="color: #EBCB8B;">**`bwrap` Bind-Mount Double-Counts `.gemini*` Tokens**</span> | Medium | `collectors.py` keys every scanned profile directory by `(st_dev, st_ino)` before reading `transcript.jsonl`, preventing double-counting between `~/.gemini` and `~/.gemini*`. |
 
 ---
 
@@ -286,5 +286,5 @@ $$
 
 ### <span style="color: #81A1C1;">**8.3 Impact on Next Steps (`wireless_rtc_dashboard`)**</span>
 
-* Stage 3 (`wireless_rtc_dashboard`) can reuse `collectors.py`, `eink_canvas.py`, `render_dashboard.py`, and the verified `max77696-bl` `bl_power=4` true-off SOP verbatim—serving pre-rendered `1072 x 1448` PNGs over a lightweight `gs65` HTTP endpoint to `PW3`'s `/usr/bin/curl` + `MAX77696` `/sys/class/rtc/rtc1/wakealarm` loop (plus optional cordless Wi-Fi SSH interactive mode).
+* Stage 3 (`wireless_rtc_dashboard`) can reuse `collectors.py`, `eink_canvas.py`, `render_dashboard.py`, and the verified `max77696-bl` `bl_power=4` true-off SOP verbatim—serving pre-rendered `1072 x 1448` PNGs over a lightweight `host` HTTP endpoint to `PW3`'s `/usr/bin/curl` + `MAX77696` `/sys/class/rtc/rtc1/wakealarm` loop (plus optional cordless Wi-Fi SSH interactive mode).
 * Added [summary.md](summary.md) archiving verified Stage 2 latencies, touch controls, and operational SOPs.

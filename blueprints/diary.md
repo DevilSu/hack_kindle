@@ -12,12 +12,12 @@
 The goal of `hack_kindle` is to verify whether an existing 7th-generation **Amazon Kindle Paperwhite (`PW3`)** can be safely unlocked via software-only jailbreaking and repurposed into a dedicated Linux e-ink display appliance—specifically a **NAS / server telemetry monitor**, an **ultra-low-power Home Hub**, or a **capacitive-touch control pad**—without opening the enclosure or soldering UART headers.
 
 Our initial working hypothesis was threefold:
-1. The device exposes standard USB Mass Storage (`vfat`) when connected to `gs65`, allowing non-destructive inspection of firmware version and jailbreak readiness.
+1. The device exposes standard USB Mass Storage (`vfat`) when connected to `host`, allowing non-destructive inspection of firmware version and jailbreak readiness.
 2. Firmware `5.13.7` falls directly inside the `WinterBreak` (`Mesquito`) compatibility window (`< 5.18.1`), provided the Kindle is already registered to an Amazon account and has not yet finalized an Over-The-Air (OTA) firmware upgrade.
 3. Because the 2015 `PW3` WebKit browser struggles with modern JavaScript dashboards (like full Home Assistant Lovelace), offloading layout rendering to a Python/Pillow or server-side PNG pipeline paired with Kindle-native `FBInk` framebuffer rendering will deliver far higher contrast, zero browser bloat, and multi-week battery life when combined with hardware RTC sleep.
 
 ### 2. Actions & Technical Decisions
-* **USB & Block-Device Identification on `gs65` (`15:55 PST`):** Confirmed via `lsusb` (`Bus 001 Device 004: ID 1949:0004 Lab126, Inc. Amazon Kindle 3/4/Paperwhite`) and `udevadm info` (`ID_SERIAL_SHORT=G090G1**********`, `ID_FS` `FAT32`, `3.0 GB` `/dev/sda1`, label `Kindle`, UUID `386D-51DA`). The `G090G1` serial prefix confirmed the hardware model as a **Kindle Paperwhite 3 (7th Gen, 2015, Wi-Fi, `4 GB` eMMC, codename `Musashi`, `DP75SDI`, `1072 x 1448` `300 PPI`)**.
+* **USB & Block-Device Identification on `host` (`15:55 PST`):** Confirmed via `lsusb` (`Bus 001 Device 004: ID 1949:0004 Lab126, Inc. Amazon Kindle 3/4/Paperwhite`) and `udevadm info` (`ID_SERIAL_SHORT=<REDACTED_SERIAL>`, `ID_FS` `FAT32`, `3.0 GB` `/dev/sda1`, label `Kindle`, UUID `386D-51DA`). The `<REDACTED_SERIAL>` serial prefix confirmed the hardware model as a **Kindle Paperwhite 3 (7th Gen, 2015, Wi-Fi, `4 GB` eMMC, codename `Musashi`, `DP75SDI`, `1072 x 1448` `300 PPI`)**.
 * **Filesystem & Firmware Audit (`16:17 PST`):** Once mounted at `/media/$USER/Kindle` (`3.1 GB` total, `675 MB` used, `2.4 GB` free), inspected root and `system/` directories read-only:
   * Read `/media/$USER/Kindle/system/version.txt` -> **`Kindle 5.13.7 (376300 075)`**.
   * Verified `.active_content_sandbox/` contains `adviewer`, `browser`, `csapp`, `odac`, `payment`, `prime`, and `store`, plus `system/release_notes/3763000075-ATVPDKIKX0DER-zh_CN.html`—confirming an active store/account sandbox with **zero** existing jailbreak artifacts (`mkk`, `mrpackages`, `extensions`, `KUAL`).
@@ -36,7 +36,7 @@ Our initial working hypothesis was threefold:
 ### 5. Daily Verdict & Key Metrics
 * **Status:** **Stage 0 (`research`, `backups`, `overall.md`, & `phase_1.md`) COMPLETED**; zero files altered on `/media/$USER/Kindle`; zero Git commits created pending user `acp` confirmation.
 * **Verified Device Snapshot:**
-  * **Device:** Kindle Paperwhite 3 (7th Gen, `PW3` / `DP75SDI` / `Musashi`), serial `G090G1**********`, USB `1949:0004`.
+  * **Device:** Kindle Paperwhite 3 (7th Gen, `PW3` / `DP75SDI` / `Musashi`), serial `<REDACTED_SERIAL>`, USB `1949:0004`.
   * **Storage:** `/dev/sda1` (`FAT32`, UUID `386D-51DA`), `3.1 GB` visible (`675 MB` used, `2.4 GB` free, `22%` used).
   * **Firmware:** `Kindle 5.13.7 (376300 075)` (stock, no `mkk`/`KUAL`/`MRPI`/`extensions`).
   * **Active Risk Flag:** `update.bin.tmp.partial` (`145,331,546 B`, `Nov 29 15:53`) sitting at root of `/media/$USER/Kindle`.
@@ -73,7 +73,7 @@ Our working hypothesis was that `WinterBreak v2.1.0`'s modern `jb.sh` stack woul
   * **Firmware & OTA Lock:** `Kindle 5.13.7 (~~otaVersion~~)`, `otaupd.bck` (`5,340 B`) + `otav3.bck` (`84,564 B`) active, `mrpackages/` empty.
   * **Compute & Power:** `502 MB` RAM (`27 MB` free / `148 MB` cached), battery `98% | 4.20V | Full` (`25` cycles, `1408 mAh` full charge).
   * **Display (`FBInk v1.25.0-179-gacf31a3`):** `1072 x 1448`, `lineLength=1088`, `8 BPP`, `300 DPI`, `59,997 B` PNG card rendered via `fbink -c -f`.
-* **Next Step:** Author Stage 2 (`wired_ai_dashboard`) plan for `.gemini-account2` token telemetry, quota reset countdown, and `projects_with_AI` workspace stage tracking over wired `g_ether` (`KUAL` `ai_dashboard` extension).
+* **Next Step:** Author Stage 2 (`wired_ai_dashboard`) plan for `.gemini*` token telemetry, quota reset countdown, and `projects_with_AI` workspace stage tracking over wired `g_ether` (`KUAL` `ai_dashboard` extension).
 
 
 ---
@@ -120,3 +120,31 @@ Review overnight hardware telemetry from the Stage 2 interactive session, verify
 
 ### 3. Daily Verdict & Key Metrics
 * **Status:** **Stage 2 (`wired_ai_dashboard`) COMPLETED & FROZEN (`5/5` Steps PASSED at `2026-11-30 19:00:22 PST`)**; ready for user-confirmed `acp` and Stage 3 (`wireless_rtc_dashboard`) planning.
+
+
+---
+
+## Day 3 — 2026-12-01 Evening: Stage 3 Cordless Portrait Hub, On-Demand [SYNC] & Unplugged KUAL Race Diagnosis
+
+### 1. The Goal & Hypothesis
+Untether the Kindle Paperwhite (`PW3`) from USB `g_ether` onto `2.4 GHz` Wi-Fi (`wireless_rtc_dashboard`) with **`PORTRAIT` (`1072 x 1448`)** as the cordless default, a **`5 min` (`300 s`)** refresh cadence, and a dedicated top-bar **`[SYNC]`** button for on-demand refreshes.
+
+Because kernel sysfs probing showed `cyttsp4_mt` powers down during `echo mem > /sys/power/state` (only `max77696-rtc`, `snvs_rtc`, and `max77696-onkey` wake from `mem`), we hypothesized that pairing two `KUAL` cordless profiles—**`Mode 3B` (`Wireless Touch-Ready`)** running a native `Lua 5.1.4` HTTP + `evtest --grab` loop for instant `1`-tap `[SYNC]` anytime, and **`Mode 3A` (`Wireless RTC Deep-Sleep`)** arming `/sys/class/rtc/rtc1/wakealarm` (`+300 s`) with an early power-button wake `20 s` touch window—would give both zero-cable interactivity and multi-week standby.
+
+### 2. Actions & Technical Decisions
+* **Top-Bar `[SYNC]` (`force_refresh`) & `host` HTTP Frame/Hitbox Server (`Step 3.1`):** Added `[SYNC]` (`128 x 54 px` beside `[RDR]`) across all three orientations (`72/72` pairwise non-overlapping hitbox round-trips) and built `http_frame_server.py` serving `/frame.png` (`0.86 ms` warm / `34.32 ms` new-page cached; `133.72 ms` `?force=1` live collect+render), `/layout.json`, and zero-dependency `/layout.tsv`.
+* **Autonomous On-Kindle `Lua 5.1.4` Client (`Step 3.2`) & `MAX77696` `rtc1` Sleep Loop (`Step 3.3`):** Authored `wireless_client.lua` + `ev_pty_stream.sh` (`Mode 3B`) and `rtc_pull_loop.sh` (`Mode 3A`), plus enabled LAN-only Dropbear Wi-Fi SSH (`USE_WIFI="true"`, `USE_WIFI_SSHD_ONLY="true"`, `wlan0` TCP `22` rule) right before unplugging USB.
+* **Unplugged `2.4 GHz` Wi-Fi Hardware Sign-Off (`Step 3.4`):** Disconnected Micro-USB, diagnosed and patched `PEKI`'s `KUAL.sh` launcher live over Wi-Fi SSH, and verified untethered `PORTRAIT` startup, `side_flip` (`PORTRAIT -> LAND-R`), `1`-tap `[SYNC]` (`?force=1`), `repo_next`/`repo_prev`, `carousel_prev`, and `[RDR]` exit on battery (`98%`, `4.14–4.15 V`, `-39` to `-97 mA` steady Wi-Fi draw, `bl_power=4`).
+
+### 3. Failures, Anomalies & Rabbit Holes
+* **TCP `:8765` Sibling Service Collision on `host`:** Binding `http_frame_server.py` to `0.0.0.0:8765` hit `EADDRINUSE` because `learn_AI_CAD_design`'s `serve_3d.py` was already serving 3D CAD previews on `:8765`; shifting `wireless_config.json` to `0.0.0.0:8766` (with `SO_REUSEADDR`) resolved it cleanly.
+* **`4 KB` `glibc` Pipe Buffering on `evtest` & `600`-Subshell `/proc` Cleanup Lag:** Piping `evtest --grab` into `Lua` `io.popen` without a TTY triggers full `4 KB` block buffering, while scanning `/proc/[0-9]*/cmdline` via shell `cut`/`tr` subshells stretched `dashboard_ctl.sh stop` past `0.6 s`.
+* **Unplugged `KUAL` Freeze & Bounce-Back on First Cordless Tap:** Right after unplugging USB, tapping the `KUAL` booklet froze for `1 s` and refreshed straight back to the Kindle Home screen without opening the menu.
+
+### 4. Root Causes & Breakthrough Moments
+* **`/usr/bin/script -q -f /dev/null` PTY Wrapper & Zero-Fork `/proc` Signaling:** Wrapping `evtest --grab` + a periodic `__HEARTBEAT__` emitter inside `SHELL=... /usr/bin/script -q -f /dev/null` gave `Lua 5.1.4` unbuffered line-by-line touch events (`5`-action Wi-Fi sequence in `1.544 s`), while replacing shell subshells with POSIX parameter expansion + `/usr/bin/pkill` dropped Reader UI resume latency to **`0.16 s`**.
+* **Over-the-Air Diagnosis of `PEKI`'s Missing `&` in `KUAL.sh`:** Because we enabled Wi-Fi SSH minutes before unplugging, `/var/log/messages` immediately exposed why `KUAL` bounced back: `PEKI`'s `/mnt/us/documents/KUAL.sh` ran `nohup sh -c 'sleep 1; lipc-set-prop com.lab126.appmgrd start app://com.mobileread.ixtab.kindlelauncher'` synchronously **without a trailing `&`**, stalling `shell_integration.launcher`'s `savecontext` transition until `appmgrd` fired a back-button rollback (`NullPointerException` in `KualBooklet`). Adding `</dev/null >/dev/null 2>&1 &` and purging `/var/tmp/KUAL.cache` over Wi-Fi fixed `KUAL` (`state:3` `RUNNING`) without ever plugging USB back in!
+
+### 5. Daily Verdict & Key Metrics
+* **Final Project Wrap-Up (`19:56 PST`):** Following unplugged hardware sign-off, DVS trimmed the optional CAD desk-stand milestone (`Stage 4`) from scope—closing `hack_kindle` cleanly at **`4/4` Completed Stages (`Stage 0`–`Stage 3`)**—and requested a concise **ASD-STE100** project conclusion (`blueprints/conclusion.md`) alongside a golden-path setup guide (`blueprints/reproduction_guide.md`).
+* **Status:** **`hack_kindle` PROJECT COMPLETED & FROZEN (`4/4` Stages PASSED at `2026-12-01 20:00 PST`)**; ready for final user-confirmed `acp`.

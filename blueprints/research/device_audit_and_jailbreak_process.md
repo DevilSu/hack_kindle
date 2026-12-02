@@ -4,11 +4,11 @@
 
 | <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
 | :--- | :--- |
-| **Author** | devilsu |
+| **Author** | hack_kindle |
 | **Created** | 2026-11-29 PST |
-| **Host Machine** | `gs65` (`Ubuntu` Linux workstation) |
+| **Host Machine** | `host` (`Ubuntu` Linux workstation) |
 | **Target Hardware** | Amazon Kindle Paperwhite 3 (7th Gen, 2015, `PW3` / `DP75SDI` / `Musashi`) |
-| **Verified Serial / FW** | `G090G1**********` / `Kindle 5.13.7 (376300 075)` |
+| **Verified Serial / FW** | `<REDACTED_SERIAL>` / `Kindle 5.13.7 (376300 075)` |
 | **Status** | **Stage 0 Empirical Baseline Completed (Read-Only Inspection)** |
 
 ---
@@ -24,11 +24,11 @@
 
 ## <span style="color: #88C0D0;">**1. Verified Hardware & SoC Profile**</span>
 
-Connecting the Kindle to `gs65` on `2026-11-29` and inspecting USB/udev attributes confirmed the exact platform identity (`G090G1` serial prefix = 7th-generation **Kindle Paperwhite 3**, Wi-Fi, `4 GB` eMMC):
+Connecting the Kindle to `host` on `2026-11-29` and inspecting USB/udev attributes confirmed the exact platform identity (`<REDACTED_SERIAL>` serial prefix = 7th-generation **Kindle Paperwhite 3**, Wi-Fi, `4 GB` eMMC):
 
 | Subsystem | Observed / Platform Specification | Notes for Modding & Dashboard Use |
 | :--- | :--- | :--- |
-| **Model & Codename** | Kindle Paperwhite 3 (7th Gen, 2015, `DP75SDI`, `Musashi`) | Serial `G090G1**********` (`udevadm` `ID_SERIAL_SHORT`) |
+| **Model & Codename** | Kindle Paperwhite 3 (7th Gen, 2015, `DP75SDI`, `Musashi`) | Serial `<REDACTED_SERIAL>` (`udevadm` `ID_SERIAL_SHORT`) |
 | **USB Descriptor** | `1949:0004` (`Lab126, Inc. Amazon Kindle 3/4/Paperwhite`) | Exposes `usb-storage` (`g_mass_storage`) in stock mode |
 | **SoC & Architecture** | NXP / Freescale `i.MX6 SoloLite` (`ARMv7l` Cortex-A9 `1 GHz` + hardware EPDC) | Hardware E Ink Pixel Display Controller drives fast partial updates |
 | **System Memory** | `512 MB` LPDDR2 RAM | Double the `PW2` (`256 MB`), ample for `FBInk` + daemons |
@@ -42,7 +42,7 @@ Connecting the Kindle to `gs65` on `2026-11-29` and inspecting USB/udev attribut
 
 ## <span style="color: #88C0D0;">**2. Host USB Detection & Sandboxed Mount Procedure**</span>
 
-### <span style="color: #81A1C1;">2.1 Observed USB & Block Device State on `gs65`</span>
+### <span style="color: #81A1C1;">2.1 Observed USB & Block Device State on `host`</span>
 
 ```text
 lsusb:
@@ -53,7 +53,7 @@ lsblk:
   └─sda1       3G vfat     Kindle
 
 udevadm info --query=property --name=/dev/sda:
-  ID_VENDOR_ID=1949  ID_MODEL_ID=0004  ID_SERIAL_SHORT=G090G1**********
+  ID_VENDOR_ID=1949  ID_MODEL_ID=0004  ID_SERIAL_SHORT=<REDACTED_SERIAL>
 
 udisksctl info -b /dev/sda1:
   IdType: vfat (FAT32) | IdLabel: Kindle | IdUUID: 386D-51DA | Size: 3269451776 B
@@ -61,9 +61,9 @@ udisksctl info -b /dev/sda1:
 
 ### <span style="color: #81A1C1;">2.2 Why `udisksctl` Stalled & Standard Mount SOP</span>
 
-1. **Root Cause of `udisksctl` Hang:** `loginctl list-sessions` on `gs65` showed local `seat0` sitting on `gdm-greeter-2` (no active physical desktop login), while the agent execution environment sets `no_new_privs` (blocking `sudo` and interactive Polkit authentication). As a result, `udisksctl mount -b /dev/sda1` stalled waiting on a Polkit prompt.
+1. **Root Cause of `udisksctl` Hang:** `loginctl list-sessions` on `host` showed local `seat0` sitting on `gdm-greeter-2` (no active physical desktop login), while the agent execution environment sets `no_new_privs` (blocking `sudo` and interactive Polkit authentication). As a result, `udisksctl mount -b /dev/sda1` stalled waiting on a Polkit prompt.
 2. **Host-to-Agent Mount Propagation:** `/proc/self/mountinfo` confirms `/` is mounted with `master:1` propagation, so mounts executed in the host shell appear immediately inside the agent environment.
-3. **Repeatable Mount & Safe Eject Commands (Run on Host `gs65`):** Including `,utf8` is mandatory on Linux `vfat` to preserve UTF-16LE CJK filenames (`108/140` entries in `documents/` otherwise collapse to `'?'` under default `iocharset=iso8859-1`).
+3. **Repeatable Mount & Safe Eject Commands (Run on Linux host):** Including `,utf8` is mandatory on Linux `vfat` to preserve UTF-16LE CJK filenames (`108/140` entries in `documents/` otherwise collapse to `'?'` under default `iocharset=iso8859-1`).
 
 ```bash
 # Mount with current user ownership (UID/GID) and UTF-8 long filenames
@@ -86,7 +86,7 @@ All inspections on `2026-11-29` were strictly **read-only**. Zero files were mod
 * **Account & Store Cache:**
   * `.active_content_sandbox/` contains `adviewer`, `browser`, `csapp`, `odac`, `payment`, `prime`, and `store` (timestamps `2017–2019`).
   * `system/release_notes/3763000075-ATVPDKIKX0DER-zh_CN.html` (`1231 B`) confirms previous Amazon account registration and store linkage.
-* **User Content (`documents/`):** Contains user-loaded `.txt`, `.mobi`, `.pdf`, `.kfx` books and `.sdr` reading position folders (plus macOS `._*` AppleDouble metadata files). **Must be backed up to `gs65` before modifying the device.**
+* **User Content (`documents/`):** Contains user-loaded `.txt`, `.mobi`, `.pdf`, `.kfx` books and `.sdr` reading position folders (plus macOS `._*` AppleDouble metadata files). **Must be backed up to `host` before modifying the device.**
 * **Homebrew / Jailbreak Artifacts:** **None present.** No `mkk/`, `rp/`, `mrpackages/`, `extensions/`, `KUAL`, or `usbnet/` directories exist yet.
 
 ### <span style="color: #81A1C1;">3.2 Critical Finding: Live Partial OTA Firmware Download</span>
@@ -116,7 +116,7 @@ All inspections on `2026-11-29` were strictly **read-only**. Zero files were mod
 
 ```mermaid
 flowchart LR
-    BKP["1. Backup documents/<br/>to gs65 & Delete<br/>update.bin.tmp.partial"] --> AIR["2. Enable Airplane Mode<br/>on PW3 & Check<br/>Simple Device Name"]
+    BKP["1. Backup documents/<br/>to host & Delete<br/>update.bin.tmp.partial"] --> AIR["2. Enable Airplane Mode<br/>on PW3 & Check<br/>Simple Device Name"]
     AIR --> WB["3. Stage WinterBreak<br/>Extract on Host -> Copy<br/>Hidden Files to Root"]
     WB --> TRIG["4. Eject, Reboot & Tap<br/>Kindle Store Cart Icon<br/>Run Mesquito -> WinterBreak"]
     TRIG --> HOT["5. Install Hotfix + MRPI<br/>+ KUAL via Update<br/>& Log Menu"]
@@ -129,7 +129,7 @@ flowchart LR
 1. **`Hotfix` (`Update_jailbreak_hotfix_*.bin`):** Re-establishes developer keys (`MKK`) and bridge hooks across reboots and software restarts so the jailbreak never vanishes on power cycle.
 2. **`MRPI` (MobileRead Package Installer) + `KUAL` (Kindle Unified Application Launcher):** `MRPI` (`extensions/MRInstaller` + `mrpackages/`) installs signed `.bin` packages via `;log mrpi` in the Kindle search bar; `KUAL` adds a launcher booklet in the library to toggle extensions cleanly.
 3. **`renameotabin` (by `hius07`):** Safely renames system OTA update binaries on `5.11.x+` firmware so Amazon cannot force-update `5.13.7`. *(Safety rule: always run `Restore` inside `renameotabin` before any intentional firmware update or factory reset.)*
-4. **`USBNetwork` (`g_ether` + `dropbear` SSH):** Switches USB from Mass Storage to an RNDIS/CDC-Ethernet interface (Kindle at `192.168.15.244`, host `gs65` configured at `192.168.15.201`) and enables root SSH over both USB and Wi-Fi.
+4. **`USBNetwork` (`g_ether` + `dropbear` SSH):** Switches USB from Mass Storage to an RNDIS/CDC-Ethernet interface (Kindle at `192.168.15.244`, Linux host configured at `192.168.15.201`) and enables root SSH over both USB and Wi-Fi.
 5. **`FBInk` (FrameBuffer eInker by NiLuJe):** Lightweight native ARM binary/library writing text, shapes, and grayscale PNG/JPG images directly to `/dev/fb0` and the `i.MX6` EPDC waveform ioctls with deterministic ghosting control.
 
 ---

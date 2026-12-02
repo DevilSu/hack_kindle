@@ -301,7 +301,7 @@ def render_smoke_card(
         ("FIRMWARE", firmware),
         ("JAILBREAK", f"WinterBreak / jb.sh ({kmc_version})"),
         ("OTA LOCK", "ACTIVE (otaupd.bck + otav3.bck)" if ota_locked else "UNVERIFIED"),
-        ("USB SSH", f"root@192.168.15.244 (RTT {rtt_avg_ms:.2f} ms)" if rtt_avg_ms is not None else "root@192.168.15.244"),
+        ("USB SSH", f"USB RNDIS (RTT {rtt_avg_ms:.2f} ms)" if rtt_avg_ms is not None else "USB RNDIS"),
         ("FBINK", fbink_version),
         ("MEMORY", mem_line),
         ("BATTERY", battery_line),
@@ -327,7 +327,7 @@ def render_smoke_card(
     y += 140
     draw.rectangle([64, y, width - 64, y + 200], fill=240, outline=0, width=4)
     draw.text((92, y + 32), "NEXT UP: STAGE 2 (wired_ai_dashboard)", fill=0, font=font_sub)
-    draw.text((92, y + 92), "- .gemini-account2 token usage & quota reset", fill=20, font=font_body)
+    draw.text((92, y + 92), "- Antigravity token usage & quota reset", fill=20, font=font_body)
     draw.text((92, y + 140), "- projects_with_AI stage tracker via FBInk", fill=20, font=font_body)
 
     ts = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")
@@ -349,6 +349,11 @@ def main() -> int:
         action="store_true",
         help="Run read-only SSH & geometry checks without pushing the PNG test card",
     )
+    parser.add_argument(
+        "--render-demo-card",
+        action="store_true",
+        help="Regenerate sanitized Stage 1 smoke card PNG locally without SSH.",
+    )
     args = parser.parse_args()
 
     profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
@@ -357,6 +362,21 @@ def main() -> int:
     target = f"{ssh_user}@{kindle_ip}"
     width = int(profile["display"]["width_px"])
     height = int(profile["display"]["height_px"])
+
+    if args.render_demo_card:
+        render_smoke_card(
+            width,
+            height,
+            firmware="Kindle 5.13.7",
+            kmc_version="v2.6.0",
+            fbink_version="v1.25.0-179-gacf31a3 (Muscat)",
+            rtt_avg_ms=0.43,
+            ota_locked=True,
+            battery_line="98% | 4.20V | Full (1400 mAh)",
+            mem_line="Total 502 MB | Free 128 MB",
+            out_path=CARD_PNG_PATH,
+        )
+        return 0
 
     ensure_ssh_keypair()
     key_newly_installed = ensure_authorized_key(target)

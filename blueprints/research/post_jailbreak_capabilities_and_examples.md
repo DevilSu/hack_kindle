@@ -4,10 +4,10 @@
 
 | <span style="color: #EBCB8B;">**Field**</span> | <span style="color: #EBCB8B;">**Details**</span> |
 | :--- | :--- |
-| **Author** | devilsu |
+| **Author** | hack_kindle |
 | **Created** | 2026-11-29 PST |
 | **Target Platform** | Jailbroken Kindle Paperwhite 3 (`PW3` / `i.MX6 SoloLite` / `512 MB` RAM / `1072 x 1448` `300 PPI`) |
-| **Companion Host** | `gs65` (`Ubuntu 26.04 LTS`) or Home LAN NAS / Home Assistant |
+| **Companion Host** | `host` (`Ubuntu 26.04 LTS`) or Home LAN NAS / Home Assistant |
 | **Status** | **Stage 0 Capability Analysis Completed** |
 
 ---
@@ -36,7 +36,7 @@ flowchart TD
         APPS["Static ARMv7 Binaries / Python 3<br/>/ Optional Alpine Linux chroot"]
     end
 
-    HOST["gs65 / NAS / Home Assistant<br/>(Python Pillow Renderer / MQTT / APIs)"] -->|"USB RNDIS or Wi-Fi Burst"| SSH
+    HOST["host / NAS / Home Assistant<br/>(Python Pillow Renderer / MQTT / APIs)"] -->|"USB RNDIS or Wi-Fi Burst"| SSH
     SSH --> FB
     TOUCH -->|"MQTT / HTTP Webhook"| HOST
 ```
@@ -88,7 +88,7 @@ Using typical measured `PW3` operating profiles ($C_{\text{batt}} \approx 1400\t
 
 | Operating Mode | Power Source | Refresh Cadence | Typical Battery Runtime | Best Use Case |
 | :--- | :--- | :--- | :---: | :--- |
-| **1. USB-Tethered (`g_ether`)** | `gs65` / NAS USB (`5 V`) | `5–60 s` (continuous) | **Unlimited** (wall/USB powered) | Live NAS / server / build telemetry |
+| **1. USB-Tethered (`g_ether`)** | `host` / NAS USB (`5 V`) | `5–60 s` (continuous) | **Unlimited** (wall/USB powered) | Live NAS / server / build telemetry |
 | **2. Always-On Wi-Fi (`preventScreenSaver 1`)** | Internal battery (or USB) | `1–5 min` | `~1–3 days` on battery | Desk-docked Home Hub near outlet |
 | **3. RTC Deep Sleep (`rtcwake` Burst)** | Internal battery (cordless) | `15–60 min` | **Weeks (est. `2–6+ weeks`)** | Magnetic wall mount / cordless room display |
 
@@ -98,9 +98,9 @@ Using typical measured `PW3` operating profiles ($C_{\text{batt}} \approx 1400\t
 
 ## <span style="color: #88C0D0;">**3. Six Concrete Post-Jailbreak Project Examples**</span>
 
-### <span style="color: #81A1C1;">Example 1: Single-Cable USB-Ethernet NAS & `gs65` Telemetry Monitor</span>
-* **Concept:** Plug the `PW3` via a single Micro-USB cable into `gs65` or a Linux NAS (`TrueNAS`, `Unraid`, `Proxmox`, Raspberry Pi). No Wi-Fi credentials or battery drain needed.
-* **Data Pipeline:** A `Python` + `Pillow` daemon on `gs65` renders a crisp `1072 x 1448` 8-bit grayscale dashboard PNG every `30–60 s` and pushes it via `scp` or `nc`/HTTP over `192.168.15.244`, where a tiny Kindle script calls `fbink` (forcing a full flash every 15 frames):
+### <span style="color: #81A1C1;">Example 1: Single-Cable USB-Ethernet NAS & `host` Telemetry Monitor</span>
+* **Concept:** Plug the `PW3` via a single Micro-USB cable into `host` or a Linux NAS (`TrueNAS`, `Unraid`, `Proxmox`, Raspberry Pi). No Wi-Fi credentials or battery drain needed.
+* **Data Pipeline:** A `Python` + `Pillow` daemon on `host` renders a crisp `1072 x 1448` 8-bit grayscale dashboard PNG every `30–60 s` and pushes it via `scp` or `nc`/HTTP over `192.168.15.244`, where a tiny Kindle script calls `fbink` (forcing a full flash every 15 frames):
   ```bash
   # Run on Kindle over USBNetwork (192.168.15.244):
   /mnt/us/extensions/fbink/bin/fbink -c -f -g file=/tmp/nas_dash.png
@@ -111,16 +111,16 @@ Using typical measured `PW3` operating profiles ($C_{\text{batt}} \approx 1400\t
 * **Concept:** Mount the Kindle wirelessly on a wall, desk stand, or refrigerator. It wakes from deep suspend on a `15–60 min` schedule, fetches a pre-rendered `1072 x 1448` PNG over Wi-Fi, updates via `FBInk`, and immediately drops Wi-Fi + returns to suspend.
 * **Ecosystem Options:**
   * **Home Assistant:** Run `sibbl/hass-lovelace-kindle-screensaver` (Docker) to snapshot any Lovelace view into e-ink-tuned grayscale PNGs.
-  * **Custom Python / TRMNL-Style Backend:** Serve a single static `/dash.png` from `gs65` or a Raspberry Pi combining indoor/outdoor weather, Google/CalDAV calendar agenda, solar/power usage, transit alerts, or air quality.
+  * **Custom Python / TRMNL-Style Backend:** Serve a single static `/dash.png` from `host` or a Raspberry Pi combining indoor/outdoor weather, Google/CalDAV calendar agenda, solar/power usage, transit alerts, or air quality.
 
 ### <span style="color: #81A1C1;">Example 3: Interactive Capacitive-Touch Control Pad (Zero Browser Overhead)</span>
 * **Concept:** Instead of fighting the outdated 2015 Kindle web browser, stop `lab126_gui`, render a 2x4 or 3x4 grid of high-contrast vector buttons via `FBInk`, and read `/dev/input/event*` coordinates directly in a background daemon.
 * **User Experience:**
-  - Tapping a tile flashes an instant `~150 ms` `DU`-mode box invert for tactile confirmation and fires an HTTP POST / MQTT message (`lights/office/toggle`, `nas/scrub`, `ac/preset`, `scene/movie`, `gs65/trigger_backup`).
+  - Tapping a tile flashes an instant `~150 ms` `DU`-mode box invert for tactile confirmation and fires an HTTP POST / MQTT message (`lights/office/toggle`, `nas/scrub`, `ac/preset`, `scene/movie`, `host/trigger_backup`).
   - Optional frontlight pulse: blink the `PW3` frontlight gently when a NAS disk warning or build-finished notification arrives at night.
 
 ### <span style="color: #81A1C1;">Example 4: Eye-Strain-Free Linux Terminal & `tmux` Log Monitor (`kterm`)</span>
-* **Concept:** Install **`kterm`** (native `PW3` GTK/Matchbox terminal emulator with optional on-screen keyboard) and SSH straight into `gs65` (`192.168.15.201` or LAN) attached to a shared `tmux` session.
+* **Concept:** Install **`kterm`** (native `PW3` GTK/Matchbox terminal emulator with optional on-screen keyboard) and SSH straight into `host` (`192.168.15.201` or LAN) attached to a shared `tmux` session.
 * **Best Use:** Quietly watching `journalctl -f`, Vivado synthesis logs, audio soak tests, or `htop` on a crisp paper-like `300 PPI` display next to your main monitor.
 
 ### <span style="color: #81A1C1;">Example 5: Dual-Mode Academic Paper & E-Book Powerhouse (`KOReader`)</span>
@@ -146,9 +146,9 @@ Using typical measured `PW3` operating profiles ($C_{\text{batt}} \approx 1400\t
 
 Before drafting `blueprints/overall.md` and `blueprints/jailbreak_and_toolchain/phase_1.md` (`DIR-PLAN-001`), align on two questions:
 
-1. **Stage 1 Immediate Safety & Jailbreak Go-Ahead:** Confirm we should back up `/media/$USER/Kindle/documents/` to `gs65`, delete `update.bin.tmp.partial`, and verify Amazon account registration status (`WinterBreak` vs `WatchThis` fallback).
+1. **Stage 1 Immediate Safety & Jailbreak Go-Ahead:** Confirm we should back up `/media/$USER/Kindle/documents/` to `host`, delete `update.bin.tmp.partial`, and verify Amazon account registration status (`WinterBreak` vs `WatchThis` fallback).
 2. **Primary Target Application Priority:** Which build should follow Stage 1 first?
-   - **Option A (`usb_nas_monitor`):** Single-cable USB-Ethernet monitor plugged into `gs65` or your NAS (fastest, zero battery concern, great for telemetry/logs).
+   - **Option A (`usb_nas_monitor`):** Single-cable USB-Ethernet monitor plugged into `host` or your NAS (fastest, zero battery concern, great for telemetry/logs).
    - **Option B (`wifi_rtc_home_hub`):** Cordless Wi-Fi + RTC deep-sleep frame (weather, calendar, Home Assistant / NAS summary).
    - **Option C (`touch_control_pad`):** Always-on interactive `FBInk` + raw touch pad driving Home Assistant / lab scripts via MQTT/webhooks.
 
